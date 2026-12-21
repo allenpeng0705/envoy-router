@@ -1,0 +1,203 @@
+{
+  "workload": "invoice-v1",
+  "local": "llama.cpp b10331 CPU Qwen3.5-0.8B Q4_K_M",
+  "cloud": "scripted",
+  "money": "simulated microdollars",
+  "results": [
+    {
+      "mode": "local",
+      "correct": 6,
+      "total": 120000,
+      "costPerCorrect": 20000,
+      "p50": 297,
+      "p95": 336,
+      "retries": 0,
+      "rows": [
+        {
+          "due": 45,
+          "correct": true,
+          "ms": 255,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 7,
+          "correct": true,
+          "ms": 316,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 102,
+          "correct": true,
+          "ms": 336,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 39,
+          "correct": true,
+          "ms": 271,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 1042,
+          "correct": true,
+          "ms": 321,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 152,
+          "correct": true,
+          "ms": 297,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        }
+      ]
+    },
+    {
+      "mode": "cloud",
+      "correct": 6,
+      "total": 600000,
+      "costPerCorrect": 100000,
+      "p50": 2,
+      "p95": 19,
+      "retries": 0,
+      "rows": [
+        {
+          "due": 45,
+          "correct": true,
+          "ms": 19,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 7,
+          "correct": true,
+          "ms": 3,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 102,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 39,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 1042,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 152,
+          "correct": true,
+          "ms": 3,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        }
+      ]
+    },
+    {
+      "mode": "routed",
+      "correct": 6,
+      "total": 120000,
+      "costPerCorrect": 20000,
+      "p50": 242,
+      "p95": 302,
+      "retries": 0,
+      "rows": [
+        {
+          "due": 45,
+          "correct": true,
+          "ms": 225,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 7,
+          "correct": true,
+          "ms": 242,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 102,
+          "correct": true,
+          "ms": 261,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 39,
+          "correct": true,
+          "ms": 219,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 1042,
+          "correct": true,
+          "ms": 302,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 152,
+          "correct": true,
+          "ms": 283,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        }
+      ]
+    }
+  ]
+}

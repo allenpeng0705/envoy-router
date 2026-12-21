@@ -1,0 +1,21 @@
+{
+  "model": "inkling-2-mini-sq-20",
+  "screenMs": 79201,
+  "counts": {
+    "pass": 99,
+    "fail": 6,
+    "error": 0,
+    "unsupported": 15,
+    "pending": 0
+  },
+  "readyMs": 369,
+  "restored": 105,
+  "restartProbes": 0,
+  "firstRequest": {
+    "id": "triage-1",
+    "passed": true,
+    "samples": 5,
+    "timingSource": "probe",
+    "etaSeconds": 0.653
+  }
+}

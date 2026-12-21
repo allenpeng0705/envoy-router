@@ -1,0 +1,1135 @@
+{
+  "engine": "llama.cpp b10331 CPU Qwen3.5 0.8B Q4_K_M",
+  "startupMs": 1039,
+  "profile": {
+    "kind": "local",
+    "model": "m1-pinned",
+    "fingerprint": "73e6212f76821224adf9fdf042c405bcd76112ebbbc61b58f86902e0806d736d",
+    "provisional": true,
+    "suite": "v1",
+    "counts": {
+      "pass": 12,
+      "fail": 48,
+      "error": 0,
+      "unsupported": 15,
+      "pending": 0
+    },
+    "cases": [
+      {
+        "id": "extraction-1-1",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 194,
+        "outputTokens": 9,
+        "rate": 81.032899357139,
+        "promptMs": 76.459,
+        "phase": "first",
+        "freeRamMiB": 51245,
+        "updated": 1797834469476,
+        "digest": "f62217aefd0dce538bedc4e60fd3975687fdc34d0546afb658f3d5bbd061fbd2"
+      },
+      {
+        "id": "instruction-1-1",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 80,
+        "outputTokens": 2,
+        "rate": 131.19916032537392,
+        "promptMs": 53.459,
+        "phase": "warm",
+        "freeRamMiB": 51211,
+        "updated": 1797834469604,
+        "digest": "6b883a73ad6b020888c8f869589a0502b3f0c023d2ec70eb32fb12be5c18e164"
+      },
+      {
+        "id": "reasoning-1-1",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 52,
+        "outputTokens": 2,
+        "rate": 133.03179459890913,
+        "promptMs": 21.71,
+        "phase": "warm",
+        "freeRamMiB": 51091,
+        "updated": 1797834470609,
+        "digest": "a19f526f885fde6d277526ee10c9c9416270d0c742a45c1199bb7749cc9c8220"
+      },
+      {
+        "id": "math-1-1",
+        "validator": "exact-integer-v1",
+        "outcome": "pass",
+        "ms": 66,
+        "outputTokens": 3,
+        "rate": 101.91948360794972,
+        "promptMs": 22.418,
+        "phase": "warm",
+        "freeRamMiB": 50986,
+        "updated": 1797834472111,
+        "digest": "1d69d96846caf8991d665899d4b526f6eb7b2a2e0186661a17c67830e043cc19"
+      },
+      {
+        "id": "coding-1-1",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-1-2",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 193,
+        "outputTokens": 9,
+        "rate": 83.6703388648724,
+        "promptMs": 73.94,
+        "phase": "warm",
+        "freeRamMiB": 51026,
+        "updated": 1797834475549,
+        "digest": "e686b0ccccc84925521d0aa7b1a939d86bde28c9d76321462a215bf8f4189671"
+      },
+      {
+        "id": "instruction-1-2",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 79,
+        "outputTokens": 2,
+        "rate": 138.10247203424942,
+        "promptMs": 52.968,
+        "phase": "warm",
+        "freeRamMiB": 50598,
+        "updated": 1797834481571,
+        "digest": "c6769d78ab9adce6895c4b67734a0941d6a1fecf4021c19f63516d472504211c"
+      },
+      {
+        "id": "reasoning-1-2",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 82,
+        "outputTokens": 2,
+        "rate": 155.92110392141578,
+        "promptMs": 56.93,
+        "phase": "warm",
+        "freeRamMiB": 50598,
+        "updated": 1797834481692,
+        "digest": "bc31bd14e1f83f2415402fb15d47d40a67230486158203c6bef2414be363cd95"
+      },
+      {
+        "id": "math-1-2",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 94,
+        "outputTokens": 3,
+        "rate": 101.04412260020209,
+        "promptMs": 53.338,
+        "phase": "warm",
+        "freeRamMiB": 50793,
+        "updated": 1797834478318,
+        "digest": "c254f11bad1c0d3f205d38a71132897ba6704262812e9a08d961d808a2be9cb4"
+      },
+      {
+        "id": "coding-1-2",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-1-3",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 195,
+        "outputTokens": 9,
+        "rate": 80.1381938631952,
+        "promptMs": 70.94,
+        "phase": "warm",
+        "freeRamMiB": 50984,
+        "updated": 1797834476069,
+        "digest": "504e697762d4b7429f89c2818f4f1ce0f773b0397c9fd961c74b4f7f0e0bc9a8"
+      },
+      {
+        "id": "instruction-1-3",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 85,
+        "outputTokens": 2,
+        "rate": 135.96193065941534,
+        "promptMs": 54.48,
+        "phase": "warm",
+        "freeRamMiB": 50374,
+        "updated": 1797834482859,
+        "digest": "d4dea6d31401454ef1791f2b2dd53e32a7f18c34f5cad658ac3ec4dad26bc3a2"
+      },
+      {
+        "id": "reasoning-1-3",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 83,
+        "outputTokens": 2,
+        "rate": 136.3419455995637,
+        "promptMs": 57.238,
+        "phase": "warm",
+        "freeRamMiB": 50524,
+        "updated": 1797834481956,
+        "digest": "da9d3b8ae9c70042f8655bb0d7b80266b943c379e0816d3d6e95d0018e6061be"
+      },
+      {
+        "id": "math-1-3",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 93,
+        "outputTokens": 3,
+        "rate": 103.24179227751395,
+        "promptMs": 50.905,
+        "phase": "warm",
+        "freeRamMiB": 50803,
+        "updated": 1797834478883,
+        "digest": "9202efc2ef17adbe784e7852f3dabaa469360d4f849325d3c04e297c04f24c0f"
+      },
+      {
+        "id": "coding-1-3",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-1-4",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 196,
+        "outputTokens": 9,
+        "rate": 78.56762490069926,
+        "promptMs": 70.24,
+        "phase": "warm",
+        "freeRamMiB": 50943,
+        "updated": 1797834476586,
+        "digest": "cc315eed8c097d74341d8e0d0b1a3cf9a6c37b776c72039f06c2850b269bccfa"
+      },
+      {
+        "id": "instruction-1-4",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 90,
+        "outputTokens": 3,
+        "rate": 115.86142973004287,
+        "promptMs": 48.004,
+        "phase": "warm",
+        "freeRamMiB": 50370,
+        "updated": 1797834483181,
+        "digest": "6375dbb193c60278cfca2b8f61d0b52b0d63ded52a0f84d24f93445391a78738"
+      },
+      {
+        "id": "reasoning-1-4",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 99,
+        "outputTokens": 3,
+        "rate": 107.07784559374664,
+        "promptMs": 59.382,
+        "phase": "warm",
+        "freeRamMiB": 50444,
+        "updated": 1797834482256,
+        "digest": "350e9fd7764a9eee114c8b285611bcd9a3964a911c4dfccae1dd2eb629d155b6"
+      },
+      {
+        "id": "math-1-4",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 98,
+        "outputTokens": 3,
+        "rate": 106.91375623663579,
+        "promptMs": 54.402,
+        "phase": "warm",
+        "freeRamMiB": 50796,
+        "updated": 1797834479189,
+        "digest": "c96c94dca8a4ee010e6835f11a0cfabd5c0fa3a61056abebd7ea491b20439cbc"
+      },
+      {
+        "id": "coding-1-4",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-1-5",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 192,
+        "outputTokens": 9,
+        "rate": 85.8009037695197,
+        "promptMs": 75.424,
+        "phase": "warm",
+        "freeRamMiB": 50899,
+        "updated": 1797834477083,
+        "digest": "e9ea8a6a38e6d222d128c8f91333be111b7af35e1b0770d5739409635e9f8792"
+      },
+      {
+        "id": "instruction-1-5",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 98,
+        "outputTokens": 3,
+        "rate": 108.3658430862592,
+        "promptMs": 53.513,
+        "phase": "warm",
+        "freeRamMiB": 50375,
+        "updated": 1797834483523,
+        "digest": "37b93d3d31818185127e58d85bfa8e4d282870aa4c84c8e181c623ae6f80026b"
+      },
+      {
+        "id": "reasoning-1-5",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 99,
+        "outputTokens": 3,
+        "rate": 107.1046054980364,
+        "promptMs": 59.298,
+        "phase": "warm",
+        "freeRamMiB": 50378,
+        "updated": 1797834482555,
+        "digest": "f35fa2d36fd2431c0e235326359a4c7437d68470a4ac4823096e13ef19a917ea"
+      },
+      {
+        "id": "math-1-5",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 92,
+        "outputTokens": 3,
+        "rate": 101.52627838505533,
+        "promptMs": 51.28,
+        "phase": "warm",
+        "freeRamMiB": 50801,
+        "updated": 1797834479500,
+        "digest": "38d72277d05981e26ff488e8dc59854f33ea6448e94c5b5d5dfb57cace53ca09"
+      },
+      {
+        "id": "coding-1-5",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-2-1",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 222,
+        "outputTokens": 10,
+        "rate": 82.56820133430213,
+        "promptMs": 82.944,
+        "phase": "warm",
+        "freeRamMiB": 51023,
+        "updated": 1797834472763,
+        "digest": "dc7b24442b91d77816aa549c6cb00ecf9897378ce71cbc491e9dc6ef95a9951e"
+      },
+      {
+        "id": "instruction-2-1",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 152,
+        "outputTokens": 6,
+        "rate": 87.11433756805808,
+        "promptMs": 66.667,
+        "phase": "warm",
+        "freeRamMiB": 51023,
+        "updated": 1797834472976,
+        "digest": "b313ac0eff709828ff65e9c444a8e5c2b2ff9bb71347eae3607b68def830cccf"
+      },
+      {
+        "id": "reasoning-2-1",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 94,
+        "outputTokens": 2,
+        "rate": 137.5137513751375,
+        "promptMs": 63.573,
+        "phase": "warm",
+        "freeRamMiB": 51036,
+        "updated": 1797834473119,
+        "digest": "f2615a1d9b19b924bcc48f82ec906ad854dc96e541a71aedf75859ecb42f9888"
+      },
+      {
+        "id": "math-2-1",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 112,
+        "outputTokens": 4,
+        "rate": 105.70545175867446,
+        "promptMs": 58.609,
+        "phase": "warm",
+        "freeRamMiB": 51057,
+        "updated": 1797834473269,
+        "digest": "93d514a7c0a1f93ffbe430a4fea12fabff6092d3f9dc75ccbd04870d292527ee"
+      },
+      {
+        "id": "coding-2-1",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-2-2",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 223,
+        "outputTokens": 10,
+        "rate": 83.33263889467588,
+        "promptMs": 87.189,
+        "phase": "warm",
+        "freeRamMiB": 51061,
+        "updated": 1797834475297,
+        "digest": "9e66af11be57f155589316968c3342dbd4edd41ef22565e0d9aa9cae7006e3f7"
+      },
+      {
+        "id": "instruction-2-2",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 122,
+        "outputTokens": 4,
+        "rate": 103.39657757328233,
+        "promptMs": 67.166,
+        "phase": "warm",
+        "freeRamMiB": 50380,
+        "updated": 1797834482729,
+        "digest": "6204f5fdce6b405d0d27dab8d6f2b4f9bfd19171af9f6c1794ed9aa4003a9872"
+      },
+      {
+        "id": "reasoning-2-2",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 90,
+        "outputTokens": 2,
+        "rate": 141.0735698666855,
+        "promptMs": 64.676,
+        "phase": "warm",
+        "freeRamMiB": 50561,
+        "updated": 1797834481830,
+        "digest": "3b2760cbb2e90744c26189a9a4134272539a945964f9974d89268c524631aebf"
+      },
+      {
+        "id": "math-2-2",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 109,
+        "outputTokens": 4,
+        "rate": 91.96459363145189,
+        "promptMs": 54.676,
+        "phase": "warm",
+        "freeRamMiB": 50828,
+        "updated": 1797834478184,
+        "digest": "96e9c3cfb1353edd9bd30dc0ee1cdc3d784ec52314b2dc2356c073e7a7165a5d"
+      },
+      {
+        "id": "coding-2-2",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-2-3",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 207,
+        "outputTokens": 10,
+        "rate": 80.59771263691538,
+        "promptMs": 81.323,
+        "phase": "warm",
+        "freeRamMiB": 51028,
+        "updated": 1797834475815,
+        "digest": "50709333fc5f5b6e28219b1207034a57db2f90c148ce2259229549d34453fcc2"
+      },
+      {
+        "id": "instruction-2-3",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 139,
+        "outputTokens": 5,
+        "rate": 83.69741709770837,
+        "promptMs": 63.195,
+        "phase": "warm",
+        "freeRamMiB": 50368,
+        "updated": 1797834483046,
+        "digest": "0e7d058297aaa35c6e5c0b31bc4d2dee1d863dd197d52340f02c0042bdf23867"
+      },
+      {
+        "id": "reasoning-2-3",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 100,
+        "outputTokens": 3,
+        "rate": 120.55455093429777,
+        "promptMs": 63.568,
+        "phase": "warm",
+        "freeRamMiB": 50480,
+        "updated": 1797834482106,
+        "digest": "552561a9aa94972b0facb18bcd14413e778e55e1f1e1bf5d77e17225094717c0"
+      },
+      {
+        "id": "math-2-3",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 121,
+        "outputTokens": 4,
+        "rate": 90.9049588655061,
+        "promptMs": 58.228,
+        "phase": "warm",
+        "freeRamMiB": 50800,
+        "updated": 1797834478749,
+        "digest": "4bc2b1d04b7f2ce8da43980653fdebccd012da157b2d6bb953785add24476746"
+      },
+      {
+        "id": "coding-2-3",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-2-4",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 210,
+        "outputTokens": 10,
+        "rate": 82.39607794668973,
+        "promptMs": 85.603,
+        "phase": "warm",
+        "freeRamMiB": 50985,
+        "updated": 1797834476334,
+        "digest": "8ab98f6f888e069d8307b2a7017af011a44ec6d56c4321f2dfcda700c3d2bed1"
+      },
+      {
+        "id": "instruction-2-4",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 148,
+        "outputTokens": 6,
+        "rate": 87.83101313073647,
+        "promptMs": 63.755,
+        "phase": "warm",
+        "freeRamMiB": 50373,
+        "updated": 1797834483372,
+        "digest": "b720094c7fb67662c3f57bbf4007a94c671bb945174756a61704b74d25395b70"
+      },
+      {
+        "id": "reasoning-2-4",
+        "validator": "exact-text-v1",
+        "outcome": "pass",
+        "ms": 105,
+        "outputTokens": 3,
+        "rate": 102.60619741432384,
+        "promptMs": 64.313,
+        "phase": "warm",
+        "freeRamMiB": 50411,
+        "updated": 1797834482414,
+        "digest": "c053a4c965b58f1fd25eb157f050ada36d591e61b305184f83085e0a8bf869c3"
+      },
+      {
+        "id": "math-2-4",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 118,
+        "outputTokens": 4,
+        "rate": 95.14747859181732,
+        "promptMs": 60.53,
+        "phase": "warm",
+        "freeRamMiB": 50806,
+        "updated": 1797834479042,
+        "digest": "f32c5d6b338d2b629094a4ef6cc3c1095ea05d4e3a44a11f33609902ad47eab1"
+      },
+      {
+        "id": "coding-2-4",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-2-5",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 199,
+        "outputTokens": 9,
+        "rate": 84.22707619742826,
+        "promptMs": 89.938,
+        "phase": "warm",
+        "freeRamMiB": 50948,
+        "updated": 1797834476840,
+        "digest": "5a4a35b93b6612c5f58a2aa810800dc7f6e92f259cd911967b88c2f487d5e6c4"
+      },
+      {
+        "id": "instruction-2-5",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 143,
+        "outputTokens": 6,
+        "rate": 93.78516943853946,
+        "promptMs": 62.968,
+        "phase": "warm",
+        "freeRamMiB": 50378,
+        "updated": 1797834483717,
+        "digest": "727e83a0b963451d170eb0e033a5371fe8ac0ee9d21c6841ac9d5989644a15bd"
+      },
+      {
+        "id": "reasoning-2-5",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 107,
+        "outputTokens": 3,
+        "rate": 115.63812974598157,
+        "promptMs": 64.917,
+        "phase": "warm",
+        "freeRamMiB": 50330,
+        "updated": 1797834484664,
+        "digest": "f378344d4799d5fb3ffa7bd5338f14dcd2f6df9c4d99b55481f698f1f25084e4"
+      },
+      {
+        "id": "math-2-5",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 116,
+        "outputTokens": 4,
+        "rate": 97.63479704166565,
+        "promptMs": 58.409,
+        "phase": "warm",
+        "freeRamMiB": 50798,
+        "updated": 1797834479356,
+        "digest": "1293daef0cdf8d380ce3cea57a276f6810cba3a3d1ce257f17a2f01fd6e7e9a7"
+      },
+      {
+        "id": "coding-2-5",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-3-1",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 193,
+        "outputTokens": 9,
+        "rate": 79.98364778756343,
+        "promptMs": 77.665,
+        "phase": "warm",
+        "freeRamMiB": 50900,
+        "updated": 1797834477318,
+        "digest": "e48f718118fa463263d30b13559b8462e3a0804b230e3b742df8a0ac2b33c723"
+      },
+      {
+        "id": "instruction-3-1",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 118,
+        "outputTokens": 4,
+        "rate": 105.89294223540001,
+        "promptMs": 68.981,
+        "phase": "warm",
+        "freeRamMiB": 50341,
+        "updated": 1797834483875,
+        "digest": "9d36df0ca88dd3854a9079b9b2c0a3df46320f530f328d9d016b27960c85592a"
+      },
+      {
+        "id": "reasoning-3-1",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 100,
+        "outputTokens": 2,
+        "rate": 148.1042654028436,
+        "promptMs": 70.932,
+        "phase": "warm",
+        "freeRamMiB": 50331,
+        "updated": 1797834484806,
+        "digest": "2d3e06f4c403fa9569d15a1a882f1d98af077d94181a2b56cfb44ab113c57a6a"
+      },
+      {
+        "id": "math-3-1",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 106,
+        "outputTokens": 3,
+        "rate": 110.74605928605708,
+        "promptMs": 67.878,
+        "phase": "warm",
+        "freeRamMiB": 50765,
+        "updated": 1797834479648,
+        "digest": "6de49468947862c0675adc0abb40eb6500470f78651f5b018dc0fbc07b7dba71"
+      },
+      {
+        "id": "coding-3-1",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-3-2",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 179,
+        "outputTokens": 7,
+        "rate": 88.31470313643361,
+        "promptMs": 83.387,
+        "phase": "warm",
+        "freeRamMiB": 51072,
+        "updated": 1797834474874,
+        "digest": "adec41c2d63a1e2ee1816e48257db72e833463d23f860f653de2c72963d5f296"
+      },
+      {
+        "id": "instruction-3-2",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 113,
+        "outputTokens": 4,
+        "rate": 93.52787130564909,
+        "promptMs": 67.113,
+        "phase": "warm",
+        "freeRamMiB": 50331,
+        "updated": 1797834484036,
+        "digest": "f1b6f109da541cc59e130bf1b6192c4f48dcddf14ffb5f676f95c035af7150d0"
+      },
+      {
+        "id": "reasoning-3-2",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 97,
+        "outputTokens": 2,
+        "rate": 158.202816010125,
+        "promptMs": 69.151,
+        "phase": "warm",
+        "freeRamMiB": 50331,
+        "updated": 1797834484955,
+        "digest": "832088638df2b6000518567df2acc8314f9a65f2c473ed3efe03b5f1c303b21d"
+      },
+      {
+        "id": "math-3-2",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 102,
+        "outputTokens": 2,
+        "rate": 155.1470017841905,
+        "promptMs": 64.165,
+        "phase": "warm",
+        "freeRamMiB": 51065,
+        "updated": 1797834475026,
+        "digest": "2feeb34ce50a7bd0a9530c696350f372c6463e62eed1c1d1f08b6840e4cdca81"
+      },
+      {
+        "id": "coding-3-2",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-3-3",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 189,
+        "outputTokens": 9,
+        "rate": 77.31958762886597,
+        "promptMs": 70.145,
+        "phase": "warm",
+        "freeRamMiB": 50904,
+        "updated": 1797834477547,
+        "digest": "f7469d18afb659fca8d26fc5f4d3a754c9499e919dd7574d33766c1e0624cb8c"
+      },
+      {
+        "id": "instruction-3-3",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 105,
+        "outputTokens": 4,
+        "rate": 103.82598764470747,
+        "promptMs": 63.737,
+        "phase": "warm",
+        "freeRamMiB": 50327,
+        "updated": 1797834484196,
+        "digest": "8093f71c2965ed0d1941b092a5ee62439115d38461cc1793d0897a39a644c96e"
+      },
+      {
+        "id": "reasoning-3-3",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 96,
+        "outputTokens": 2,
+        "rate": 134.68013468013467,
+        "promptMs": 69.352,
+        "phase": "warm",
+        "freeRamMiB": 50321,
+        "updated": 1797834485104,
+        "digest": "8f10f24d03247dd1e759a57fb4d21bc3cdc073d64bad0a80419ba847280f17a2"
+      },
+      {
+        "id": "math-3-3",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 814,
+        "outputTokens": 56,
+        "rate": 75.83842082739716,
+        "promptMs": 66.31,
+        "phase": "warm",
+        "freeRamMiB": 50714,
+        "updated": 1797834480505,
+        "digest": "adf73d814cc3deab90fde249172baef3dd773d7cb464e54dfc9f341d4879dbed"
+      },
+      {
+        "id": "coding-3-3",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-3-4",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 168,
+        "outputTokens": 7,
+        "rate": 81.66026994552094,
+        "promptMs": 79.753,
+        "phase": "warm",
+        "freeRamMiB": 50905,
+        "updated": 1797834477776,
+        "digest": "1cdf64a8103444c1d5bda82df7a8b82c752e375b0535a0ca55bd9d0fd56887ea"
+      },
+      {
+        "id": "instruction-3-4",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 114,
+        "outputTokens": 4,
+        "rate": 94.83841904355454,
+        "promptMs": 68.876,
+        "phase": "warm",
+        "freeRamMiB": 50328,
+        "updated": 1797834484354,
+        "digest": "19922992d9fad0452ff340ed343c1fa6c4fb5c949681a65bc12da79db46b8fb6"
+      },
+      {
+        "id": "reasoning-3-4",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 109,
+        "outputTokens": 3,
+        "rate": 114.12919424788859,
+        "promptMs": 66.284,
+        "phase": "warm",
+        "freeRamMiB": 50325,
+        "updated": 1797834485266,
+        "digest": "bf243d5940c689a06d706ad37c18a81c7d1e6b0157c07dbe3861396f09382b30"
+      },
+      {
+        "id": "math-3-4",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 745,
+        "outputTokens": 51,
+        "rate": 76.12349320261984,
+        "promptMs": 63.572,
+        "phase": "warm",
+        "freeRamMiB": 50678,
+        "updated": 1797834481302,
+        "digest": "427d1cbb2c711c984a24decb2b6bf28fa2fb93b790e09d1ca87a343aedaa2a2f"
+      },
+      {
+        "id": "coding-3-4",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      },
+      {
+        "id": "extraction-3-5",
+        "validator": "due-value-v2",
+        "outcome": "fail",
+        "ms": 194,
+        "outputTokens": 9,
+        "rate": 82.56274768824306,
+        "promptMs": 75.189,
+        "phase": "warm",
+        "freeRamMiB": 50871,
+        "updated": 1797834478017,
+        "digest": "16ed64584b01c9b2de9a80df49b9b7bcfac4415e388c27bfd64c38a9b277814a"
+      },
+      {
+        "id": "instruction-3-5",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 110,
+        "outputTokens": 4,
+        "rate": 103.40192327577293,
+        "promptMs": 68.907,
+        "phase": "warm",
+        "freeRamMiB": 50328,
+        "updated": 1797834484517,
+        "digest": "f6b837a1f8aaa2225bf6c2b61ae90553ece3c450ef722489561864bd44a89de5"
+      },
+      {
+        "id": "reasoning-3-5",
+        "validator": "exact-text-v1",
+        "outcome": "fail",
+        "ms": 95,
+        "outputTokens": 2,
+        "rate": 142.55167498218105,
+        "promptMs": 69.329,
+        "phase": "warm",
+        "freeRamMiB": 50289,
+        "updated": 1797834485403,
+        "digest": "933039daf34df00e258655bd616b6d133a8958736500bc8f7cdcbc83cc35b243"
+      },
+      {
+        "id": "math-3-5",
+        "validator": "exact-integer-v1",
+        "outcome": "fail",
+        "ms": 95,
+        "outputTokens": 2,
+        "rate": 134.28226131328051,
+        "promptMs": 68.433,
+        "phase": "warm",
+        "freeRamMiB": 50640,
+        "updated": 1797834481452,
+        "digest": "f47170a0b73b33025c06913b33d09d48dbd32862a63af96b8ee1bde0fba7333a"
+      },
+      {
+        "id": "coding-3-5",
+        "validator": "isolated-tests-v1",
+        "outcome": "unsupported",
+        "reason": "isolated-code runner unavailable"
+      }
+    ],
+    "scores": [
+      {
+        "family": "extraction",
+        "level": 1,
+        "quality": 0.14285714285714282,
+        "lower": 0.008568923152694197,
+        "upper": 0.34929787875549323,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "extraction",
+        "level": 2,
+        "quality": 0.14285714285714282,
+        "lower": 0.008568923152694197,
+        "upper": 0.34929787875549323,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "extraction",
+        "level": 3,
+        "quality": 0.14285714285714282,
+        "lower": 0.008568923152694197,
+        "upper": 0.34929787875549323,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "instruction",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "instruction",
+        "level": 2,
+        "quality": 0.14285714285714282,
+        "lower": 0.008568923152694197,
+        "upper": 0.34929787875549323,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "instruction",
+        "level": 3,
+        "quality": 0.14285714285714282,
+        "lower": 0.008568923152694197,
+        "upper": 0.34929787875549323,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "reasoning",
+        "level": 1,
+        "quality": 0.7142857142857143,
+        "lower": 0.4488100949317584,
+        "upper": 0.9330045702581913,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "reasoning",
+        "level": 2,
+        "quality": 0.42857142857142855,
+        "lower": 0.16456425841786881,
+        "upper": 0.7083844442863381,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "reasoning",
+        "level": 3,
+        "quality": 0.14285714285714282,
+        "lower": 0.008568923152694197,
+        "upper": 0.34929787875549323,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "math",
+        "level": 1,
+        "quality": 0.2857142857142857,
+        "lower": 0.06699542974180872,
+        "upper": 0.5511899050682416,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "math",
+        "level": 2,
+        "quality": 0.14285714285714282,
+        "lower": 0.008568923152694197,
+        "upper": 0.34929787875549323,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "math",
+        "level": 3,
+        "quality": 0.14285714285714282,
+        "lower": 0.008568923152694197,
+        "upper": 0.34929787875549323,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "coding",
+        "level": 1,
+        "quality": 0.7,
+        "lower": 0.4315070153106433,
+        "upper": 0.9247429264997606,
+        "production": 0,
+        "benchmark": 0,
+        "source": "default"
+      },
+      {
+        "family": "coding",
+        "level": 2,
+        "quality": 0.7,
+        "lower": 0.4315070153106433,
+        "upper": 0.9247429264997606,
+        "production": 0,
+        "benchmark": 0,
+        "source": "default"
+      },
+      {
+        "family": "coding",
+        "level": 3,
+        "quality": 0.7,
+        "lower": 0.4315070153106433,
+        "upper": 0.9247429264997606,
+        "production": 0,
+        "benchmark": 0,
+        "source": "default"
+      }
+    ],
+    "invoice": {
+      "quality": 0.8636363636363636,
+      "lower": 0.7254382498462917,
+      "upper": 0.9704588680658333,
+      "production": 6,
+      "benchmark": 0,
+      "source": "default"
+    },
+    "timing": {
+      "live": 6,
+      "firstProbeMs": 194,
+      "rate": 79.19530734946582,
+      "liveRate": 79.19530734946582,
+      "foregroundMs": 236,
+      "idleMs": 109,
+      "promptMs": 64.676
+    },
+    "scheduler": {
+      "mode": "full",
+      "dispatched": 63,
+      "limit": 75,
+      "running": false,
+      "foreground": 0
+    },
+    "due": {
+      "quality": 0.8636363636363636,
+      "samples": 6
+    }
+  },
+  "restartProbes": 0,
+  "enabled": [
+    {
+      "ms": 283,
+      "etaMs": 175,
+      "outcome": "verified"
+    },
+    {
+      "ms": 267,
+      "etaMs": 268,
+      "outcome": "verified"
+    },
+    {
+      "ms": 273,
+      "etaMs": 259,
+      "outcome": "verified"
+    },
+    {
+      "ms": 268,
+      "etaMs": 265,
+      "outcome": "verified"
+    },
+    {
+      "ms": 274,
+      "etaMs": 262,
+      "outcome": "verified"
+    },
+    {
+      "ms": 271,
+      "etaMs": 261,
+      "outcome": "verified"
+    }
+  ],
+  "disabled": [
+    {
+      "ms": 250,
+      "etaMs": 267,
+      "outcome": "verified"
+    },
+    {
+      "ms": 253,
+      "etaMs": 265,
+      "outcome": "verified"
+    },
+    {
+      "ms": 231,
+      "etaMs": 266,
+      "outcome": "verified"
+    },
+    {
+      "ms": 246,
+      "etaMs": 265,
+      "outcome": "verified"
+    },
+    {
+      "ms": 244,
+      "etaMs": 266,
+      "outcome": "verified"
+    },
+    {
+      "ms": 469,
+      "etaMs": 267,
+      "outcome": "verified"
+    }
+  ]
+}

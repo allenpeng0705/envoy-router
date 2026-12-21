@@ -1,0 +1,205 @@
+{
+  "workload": "invoice-v1",
+  "local": "scripted",
+  "cloud": "scripted",
+  "money": "simulated microdollars",
+  "results": [
+    {
+      "mode": "local",
+      "correct": 4,
+      "total": 120000,
+      "costPerCorrect": 30000,
+      "p50": 2,
+      "p95": 6,
+      "retries": 0,
+      "rows": [
+        {
+          "due": 45,
+          "correct": true,
+          "ms": 6,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 7,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 102,
+          "correct": false,
+          "ms": 2,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 39,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 1042,
+          "correct": false,
+          "ms": 2,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 152,
+          "correct": true,
+          "ms": 1,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        }
+      ]
+    },
+    {
+      "mode": "cloud",
+      "correct": 6,
+      "total": 600000,
+      "costPerCorrect": 100000,
+      "p50": 2,
+      "p95": 11,
+      "retries": 0,
+      "rows": [
+        {
+          "due": 45,
+          "correct": true,
+          "ms": 11,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 7,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 102,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 39,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 1042,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        },
+        {
+          "due": 152,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "cloud"
+          ],
+          "spent": 100000
+        }
+      ]
+    },
+    {
+      "mode": "routed",
+      "correct": 6,
+      "total": 320000,
+      "costPerCorrect": 53333.333333333336,
+      "p50": 2,
+      "p95": 4,
+      "retries": 2,
+      "rows": [
+        {
+          "due": 45,
+          "correct": true,
+          "ms": 4,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 7,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 102,
+          "correct": true,
+          "ms": 3,
+          "calls": [
+            "local",
+            "cloud"
+          ],
+          "spent": 120000
+        },
+        {
+          "due": 39,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        },
+        {
+          "due": 1042,
+          "correct": true,
+          "ms": 2,
+          "calls": [
+            "local",
+            "cloud"
+          ],
+          "spent": 120000
+        },
+        {
+          "due": 152,
+          "correct": true,
+          "ms": 1,
+          "calls": [
+            "local"
+          ],
+          "spent": 20000
+        }
+      ]
+    }
+  ]
+}

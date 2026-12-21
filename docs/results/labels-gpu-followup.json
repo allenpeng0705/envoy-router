@@ -1,0 +1,104 @@
+{
+  "triage": {
+    "results": [
+      {
+        "id": 1,
+        "coverage": "label",
+        "reason": "subscription_score",
+        "first": "cloud",
+        "outcomes": [
+          "unknown"
+        ],
+        "firstMs": 4
+      },
+      {
+        "id": 2,
+        "coverage": "label",
+        "reason": "subscription_score",
+        "first": "local",
+        "outcomes": [
+          "unknown"
+        ],
+        "firstMs": 606
+      },
+      {
+        "id": 3,
+        "coverage": "label",
+        "reason": "subscription_score",
+        "first": "local",
+        "outcomes": [
+          "unknown"
+        ],
+        "firstMs": 612
+      }
+    ],
+    "probes": [
+      {
+        "id": "screen-triage-0",
+        "ms": 872,
+        "outcome": "pass"
+      },
+      {
+        "id": "screen-triage-1",
+        "ms": 629,
+        "outcome": "pass"
+      },
+      {
+        "id": "screen-triage-2",
+        "ms": 669,
+        "outcome": "pass"
+      }
+    ]
+  },
+  "tool": {
+    "results": [
+      {
+        "id": 1,
+        "coverage": "label",
+        "reason": "subscription_score",
+        "first": "cloud",
+        "outcomes": [
+          "unknown"
+        ],
+        "firstMs": 1
+      },
+      {
+        "id": 2,
+        "coverage": "label",
+        "reason": "subscription_score",
+        "first": "local",
+        "outcomes": [
+          "unknown"
+        ],
+        "firstMs": 610
+      },
+      {
+        "id": 3,
+        "coverage": "label",
+        "reason": "subscription_score",
+        "first": "local",
+        "outcomes": [
+          "unknown"
+        ],
+        "firstMs": 599
+      }
+    ],
+    "probes": [
+      {
+        "id": "screen-tool-0",
+        "ms": 846,
+        "outcome": "pass"
+      },
+      {
+        "id": "screen-tool-1",
+        "ms": 918,
+        "outcome": "pass"
+      },
+      {
+        "id": "screen-tool-2",
+        "ms": 924,
+        "outcome": "pass"
+      }
+    ]
+  }
+}

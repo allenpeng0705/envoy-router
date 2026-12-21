@@ -1,0 +1,275 @@
+{
+  "engine": "llama.cpp",
+  "model": "m1-pinned",
+  "suite": "72872b6ada12e143b5d6790beba75fd573158c522c353d249e309682a4a75acf",
+  "skipped": 0,
+  "reservedMicrodollars": 0,
+  "total": {
+    "submitted": 24,
+    "correct": 14,
+    "errors": 0,
+    "p50": 193,
+    "p95": 2008,
+    "correctWithin5s": 14
+  },
+  "families": {
+    "triage": {
+      "submitted": 3,
+      "correct": 2,
+      "errors": 0,
+      "p50": 97,
+      "p95": 103,
+      "correctWithin5s": 2
+    },
+    "transform": {
+      "submitted": 3,
+      "correct": 1,
+      "errors": 0,
+      "p50": 489,
+      "p95": 843,
+      "correctWithin5s": 1
+    },
+    "tool": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 282,
+      "p95": 283,
+      "correctWithin5s": 3
+    },
+    "retrieval": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 888,
+      "p95": 891,
+      "correctWithin5s": 3
+    },
+    "continuity": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 172,
+      "p95": 193,
+      "correctWithin5s": 3
+    },
+    "code_review": {
+      "submitted": 3,
+      "correct": 1,
+      "errors": 0,
+      "p50": 121,
+      "p95": 124,
+      "correctWithin5s": 1
+    },
+    "math": {
+      "submitted": 3,
+      "correct": 0,
+      "errors": 0,
+      "p50": 2008,
+      "p95": 3510,
+      "correctWithin5s": 0
+    },
+    "redaction": {
+      "submitted": 3,
+      "correct": 1,
+      "errors": 0,
+      "p50": 175,
+      "p95": 188,
+      "correctWithin5s": 1
+    }
+  },
+  "rows": [
+    {
+      "id": "triage-1",
+      "family": "triage",
+      "status": "pass",
+      "ms": 94,
+      "promptTokens": 39,
+      "outputTokens": 2
+    },
+    {
+      "id": "triage-2",
+      "family": "triage",
+      "status": "pass",
+      "ms": 97,
+      "promptTokens": 43,
+      "outputTokens": 2
+    },
+    {
+      "id": "triage-3",
+      "family": "triage",
+      "status": "fail",
+      "ms": 103,
+      "promptTokens": 43,
+      "outputTokens": 2
+    },
+    {
+      "id": "transform-1",
+      "family": "transform",
+      "status": "fail",
+      "ms": 843,
+      "promptTokens": 44,
+      "outputTokens": 54
+    },
+    {
+      "id": "transform-2",
+      "family": "transform",
+      "status": "fail",
+      "ms": 489,
+      "promptTokens": 41,
+      "outputTokens": 30
+    },
+    {
+      "id": "transform-3",
+      "family": "transform",
+      "status": "pass",
+      "ms": 222,
+      "promptTokens": 48,
+      "outputTokens": 11
+    },
+    {
+      "id": "tool-1",
+      "family": "tool",
+      "status": "pass",
+      "ms": 283,
+      "promptTokens": 45,
+      "outputTokens": 15
+    },
+    {
+      "id": "tool-2",
+      "family": "tool",
+      "status": "pass",
+      "ms": 261,
+      "promptTokens": 44,
+      "outputTokens": 15
+    },
+    {
+      "id": "tool-3",
+      "family": "tool",
+      "status": "pass",
+      "ms": 282,
+      "promptTokens": 52,
+      "outputTokens": 15
+    },
+    {
+      "id": "retrieval-1",
+      "family": "retrieval",
+      "status": "pass",
+      "ms": 891,
+      "promptTokens": 635,
+      "outputTokens": 4
+    },
+    {
+      "id": "retrieval-2",
+      "family": "retrieval",
+      "status": "pass",
+      "ms": 888,
+      "promptTokens": 635,
+      "outputTokens": 4
+    },
+    {
+      "id": "retrieval-3",
+      "family": "retrieval",
+      "status": "pass",
+      "ms": 879,
+      "promptTokens": 635,
+      "outputTokens": 4
+    },
+    {
+      "id": "continuity-1",
+      "family": "continuity",
+      "status": "pass",
+      "ms": 157,
+      "promptTokens": 67,
+      "outputTokens": 2
+    },
+    {
+      "id": "continuity-2",
+      "family": "continuity",
+      "status": "pass",
+      "ms": 172,
+      "promptTokens": 69,
+      "outputTokens": 3
+    },
+    {
+      "id": "continuity-3",
+      "family": "continuity",
+      "status": "pass",
+      "ms": 193,
+      "promptTokens": 71,
+      "outputTokens": 4
+    },
+    {
+      "id": "code_review-1",
+      "family": "code_review",
+      "status": "fail",
+      "ms": 121,
+      "promptTokens": 44,
+      "outputTokens": 3
+    },
+    {
+      "id": "code_review-2",
+      "family": "code_review",
+      "status": "pass",
+      "ms": 124,
+      "promptTokens": 45,
+      "outputTokens": 3
+    },
+    {
+      "id": "code_review-3",
+      "family": "code_review",
+      "status": "fail",
+      "ms": 100,
+      "promptTokens": 43,
+      "outputTokens": 2
+    },
+    {
+      "id": "math-1",
+      "family": "math",
+      "status": "fail",
+      "ms": 2008,
+      "promptTokens": 40,
+      "outputTokens": 143
+    },
+    {
+      "id": "math-2",
+      "family": "math",
+      "status": "fail",
+      "ms": 1594,
+      "promptTokens": 38,
+      "outputTokens": 112
+    },
+    {
+      "id": "math-3",
+      "family": "math",
+      "status": "truncated",
+      "ms": 3510,
+      "promptTokens": 35,
+      "outputTokens": 256
+    },
+    {
+      "id": "redaction-1",
+      "family": "redaction",
+      "status": "fail",
+      "ms": 175,
+      "promptTokens": 37,
+      "outputTokens": 8
+    },
+    {
+      "id": "redaction-2",
+      "family": "redaction",
+      "status": "fail",
+      "ms": 188,
+      "promptTokens": 39,
+      "outputTokens": 9
+    },
+    {
+      "id": "redaction-3",
+      "family": "redaction",
+      "status": "pass",
+      "ms": 159,
+      "promptTokens": 36,
+      "outputTokens": 7
+    }
+  ]
+}

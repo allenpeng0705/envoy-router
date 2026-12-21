@@ -1,0 +1,173 @@
+{
+  "model": "inkling-2-mini-sq-20",
+  "results": [
+    {
+      "id": "variant-arrival-v1-0",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 933
+    },
+    {
+      "id": "variant-arrival-v1-1",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 736
+    },
+    {
+      "id": "variant-arrival-v1-2",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 572
+    },
+    {
+      "id": "variant-cycle-v1-0",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 1100
+    },
+    {
+      "id": "variant-cycle-v1-1",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 1058
+    },
+    {
+      "id": "variant-cycle-v1-2",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 985
+    },
+    {
+      "id": "variant-index-v1-0",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 827
+    },
+    {
+      "id": "variant-index-v1-1",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 812
+    },
+    {
+      "id": "variant-index-v1-2",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 701
+    },
+    {
+      "id": "variant-occurrence-v1-0",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 1371
+    },
+    {
+      "id": "variant-occurrence-v1-1",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 1369
+    },
+    {
+      "id": "variant-occurrence-v1-2",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 1372
+    },
+    {
+      "id": "variant-math-v1-0",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 509
+    },
+    {
+      "id": "variant-math-v1-1",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 422
+    },
+    {
+      "id": "variant-math-v1-2",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 525
+    },
+    {
+      "id": "variant-instruction-v1-0",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 510
+    },
+    {
+      "id": "variant-instruction-v1-1",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 570
+    },
+    {
+      "id": "variant-instruction-v1-2",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 880
+    },
+    {
+      "id": "variant-retrieval-v1-0",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 1372
+    },
+    {
+      "id": "variant-retrieval-v1-1",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 1375
+    },
+    {
+      "id": "variant-retrieval-v1-2",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 1372
+    },
+    {
+      "id": "variant-redaction-v1-0",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 973
+    },
+    {
+      "id": "variant-redaction-v1-1",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 992
+    },
+    {
+      "id": "variant-redaction-v1-2",
+      "status": 200,
+      "passed": true,
+      "outcome": "verified",
+      "ms": 975
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 906
+  },
+  {
+    "id": 2,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 605
+  },
+  {
+    "id": 3,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 605
+  },
+  {
+    "id": 4,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 604
+  },
+  {
+    "id": 5,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 626
+  },
+  {
+    "id": 6,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 624
+  },
+  {
+    "id": 7,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 671
+  },
+  {
+    "id": 8,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 693
+  },
+  {
+    "id": 9,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 704
+  },
+  {
+    "id": 10,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 700
+  },
+  {
+    "id": 11,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 905
+  },
+  {
+    "id": 12,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 915
+  },
+  {
+    "id": 13,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 914
+  },
+  {
+    "id": 14,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 916
+  },
+  {
+    "id": 15,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 909
+  },
+  {
+    "id": 16,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 915
+  }
+]

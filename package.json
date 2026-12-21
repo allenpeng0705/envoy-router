@@ -1,0 +1,50 @@
+{
+  "name": "envoy-router",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "start:subscription": "node scripts/subscription.ts",
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && node --import ./tests/offline.ts --test tests/*.test.ts",
+    "test:unit": "node --test tests/unit.test.ts",
+    "test:contract": "node --test tests/contract.test.ts",
+    "test:integration": "node --test tests/integration.test.ts",
+    "test:e2e": "node --test tests/e2e.test.ts",
+    "demo": "node examples/demo.ts",
+    "validate:ollama": "node scripts/ollama-validation.ts",
+    "compare:live": "node tests/routing-live.ts",
+    "compare:report": "node tests/routing-report.ts",
+    "validate": "node scripts/validate.ts",
+    "test:live": "node tests/live.ts",
+    "setup:local": "node scripts/setup-local.ts",
+    "test:harness": "node --import ./tests/offline.ts --test tests/harness.test.ts",
+    "test:report": "node --import ./tests/offline.ts tests/scenarios.ts",
+    "evaluate": "node src/evaluation.ts",
+    "baseline": "node --import ./tests/offline.ts tests/baseline.ts",
+    "package:m1": "node scripts/package.ts m1",
+    "test:cache": "node tests/cache-live.ts",
+    "test:startup": "node tests/startup-live.ts",
+    "test:profile": "node --import ./tests/offline.ts tests/profile-live.ts",
+    "test:policy": "node --import ./tests/offline.ts tests/policy-report.ts",
+    "package:m4": "node scripts/package.ts m4",
+    "package:m5": "node scripts/package.ts m5",
+    "package:m6": "node scripts/package.ts m6",
+    "package:m7": "node scripts/package.ts m7",
+    "test:checked": "node tests/checked-live.ts",
+    "test:unfamiliar": "node --import ./tests/offline.ts tests/unfamiliar.ts",
+    "package:m3": "node scripts/package.ts m3",
+    "test:mixed": "node --import ./tests/offline.ts tests/mixed.ts",
+    "test:m3-live": "node --import ./tests/offline.ts tests/m3-live.ts",
+    "package:m2": "node scripts/package.ts m2",
+    "forget": "node scripts/forget.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  }
+}

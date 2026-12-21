@@ -1,0 +1,275 @@
+{
+  "engine": "strata",
+  "model": "inkling-2-mini-sq-20",
+  "suite": "72872b6ada12e143b5d6790beba75fd573158c522c353d249e309682a4a75acf",
+  "skipped": 0,
+  "reservedMicrodollars": 0,
+  "total": {
+    "submitted": 24,
+    "correct": 24,
+    "errors": 0,
+    "p50": 1016,
+    "p95": 1461,
+    "correctWithin5s": 24
+  },
+  "families": {
+    "triage": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 847,
+      "p95": 864,
+      "correctWithin5s": 3
+    },
+    "transform": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 1197,
+      "p95": 1366,
+      "correctWithin5s": 3
+    },
+    "tool": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 1461,
+      "p95": 1538,
+      "correctWithin5s": 3
+    },
+    "retrieval": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 605,
+      "p95": 634,
+      "correctWithin5s": 3
+    },
+    "continuity": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 959,
+      "p95": 978,
+      "correctWithin5s": 3
+    },
+    "code_review": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 1069,
+      "p95": 1381,
+      "correctWithin5s": 3
+    },
+    "math": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 1244,
+      "p95": 1365,
+      "correctWithin5s": 3
+    },
+    "redaction": {
+      "submitted": 3,
+      "correct": 3,
+      "errors": 0,
+      "p50": 1412,
+      "p95": 1448,
+      "correctWithin5s": 3
+    }
+  },
+  "rows": [
+    {
+      "id": "triage-1",
+      "family": "triage",
+      "status": "pass",
+      "ms": 864,
+      "promptTokens": 45,
+      "outputTokens": 55
+    },
+    {
+      "id": "triage-2",
+      "family": "triage",
+      "status": "pass",
+      "ms": 734,
+      "promptTokens": 48,
+      "outputTokens": 70
+    },
+    {
+      "id": "triage-3",
+      "family": "triage",
+      "status": "pass",
+      "ms": 847,
+      "promptTokens": 49,
+      "outputTokens": 82
+    },
+    {
+      "id": "transform-1",
+      "family": "transform",
+      "status": "pass",
+      "ms": 1366,
+      "promptTokens": 48,
+      "outputTokens": 137
+    },
+    {
+      "id": "transform-2",
+      "family": "transform",
+      "status": "pass",
+      "ms": 1197,
+      "promptTokens": 47,
+      "outputTokens": 118
+    },
+    {
+      "id": "transform-3",
+      "family": "transform",
+      "status": "pass",
+      "ms": 1140,
+      "promptTokens": 49,
+      "outputTokens": 113
+    },
+    {
+      "id": "tool-1",
+      "family": "tool",
+      "status": "pass",
+      "ms": 1538,
+      "promptTokens": 49,
+      "outputTokens": 167
+    },
+    {
+      "id": "tool-2",
+      "family": "tool",
+      "status": "pass",
+      "ms": 1461,
+      "promptTokens": 50,
+      "outputTokens": 146
+    },
+    {
+      "id": "tool-3",
+      "family": "tool",
+      "status": "pass",
+      "ms": 1409,
+      "promptTokens": 55,
+      "outputTokens": 140
+    },
+    {
+      "id": "retrieval-1",
+      "family": "retrieval",
+      "status": "pass",
+      "ms": 605,
+      "promptTokens": 477,
+      "outputTokens": 50
+    },
+    {
+      "id": "retrieval-2",
+      "family": "retrieval",
+      "status": "pass",
+      "ms": 634,
+      "promptTokens": 477,
+      "outputTokens": 54
+    },
+    {
+      "id": "retrieval-3",
+      "family": "retrieval",
+      "status": "pass",
+      "ms": 593,
+      "promptTokens": 477,
+      "outputTokens": 49
+    },
+    {
+      "id": "continuity-1",
+      "family": "continuity",
+      "status": "pass",
+      "ms": 959,
+      "promptTokens": 66,
+      "outputTokens": 93
+    },
+    {
+      "id": "continuity-2",
+      "family": "continuity",
+      "status": "pass",
+      "ms": 565,
+      "promptTokens": 68,
+      "outputTokens": 52
+    },
+    {
+      "id": "continuity-3",
+      "family": "continuity",
+      "status": "pass",
+      "ms": 978,
+      "promptTokens": 66,
+      "outputTokens": 95
+    },
+    {
+      "id": "code_review-1",
+      "family": "code_review",
+      "status": "pass",
+      "ms": 1016,
+      "promptTokens": 55,
+      "outputTokens": 99
+    },
+    {
+      "id": "code_review-2",
+      "family": "code_review",
+      "status": "pass",
+      "ms": 1069,
+      "promptTokens": 56,
+      "outputTokens": 105
+    },
+    {
+      "id": "code_review-3",
+      "family": "code_review",
+      "status": "pass",
+      "ms": 1381,
+      "promptTokens": 47,
+      "outputTokens": 150
+    },
+    {
+      "id": "math-1",
+      "family": "math",
+      "status": "pass",
+      "ms": 630,
+      "promptTokens": 40,
+      "outputTokens": 60
+    },
+    {
+      "id": "math-2",
+      "family": "math",
+      "status": "pass",
+      "ms": 1365,
+      "promptTokens": 39,
+      "outputTokens": 150
+    },
+    {
+      "id": "math-3",
+      "family": "math",
+      "status": "pass",
+      "ms": 1244,
+      "promptTokens": 34,
+      "outputTokens": 124
+    },
+    {
+      "id": "redaction-1",
+      "family": "redaction",
+      "status": "pass",
+      "ms": 929,
+      "promptTokens": 45,
+      "outputTokens": 91
+    },
+    {
+      "id": "redaction-2",
+      "family": "redaction",
+      "status": "pass",
+      "ms": 1448,
+      "promptTokens": 48,
+      "outputTokens": 158
+    },
+    {
+      "id": "redaction-3",
+      "family": "redaction",
+      "status": "pass",
+      "ms": 1412,
+      "promptTokens": 41,
+      "outputTokens": 155
+    }
+  ]
+}

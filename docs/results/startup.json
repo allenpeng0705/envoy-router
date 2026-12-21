@@ -1,0 +1,75 @@
+{
+  "model": "inkling-2-mini-sq-20",
+  "before": [
+    "cloud",
+    "cloud",
+    "cloud"
+  ],
+  "initial": {
+    "ms": 2464,
+    "samples": [
+      {
+        "id": "screen-triage-0",
+        "outcome": "pass",
+        "ms": 913
+      },
+      {
+        "id": "screen-triage-1",
+        "outcome": "pass",
+        "ms": 633
+      },
+      {
+        "id": "screen-triage-2",
+        "outcome": "pass",
+        "ms": 673
+      }
+    ],
+    "routes": [
+      "local",
+      "local",
+      "local"
+    ]
+  },
+  "localChecks": [
+    {
+      "id": "triage-1",
+      "family": "triage",
+      "status": "pass",
+      "ms": 591,
+      "promptTokens": 45,
+      "outputTokens": 55
+    },
+    {
+      "id": "triage-2",
+      "family": "triage",
+      "status": "pass",
+      "ms": 730,
+      "promptTokens": 48,
+      "outputTokens": 70
+    },
+    {
+      "id": "triage-3",
+      "family": "triage",
+      "status": "pass",
+      "ms": 851,
+      "promptTokens": 49,
+      "outputTokens": 82
+    }
+  ],
+  "complete": {
+    "ms": 82830,
+    "counts": {
+      "pass": 99,
+      "fail": 6,
+      "error": 0,
+      "unsupported": 15,
+      "pending": 0
+    },
+    "dispatched": 105,
+    "routes": [
+      "local",
+      "local",
+      "local"
+    ]
+  }
+}

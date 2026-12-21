@@ -1,0 +1,1230 @@
+{
+  "suite": "72872b6ada12e143b5d6790beba75fd573158c522c353d249e309682a4a75acf",
+  "localModel": "inkling-2-mini-sq-20",
+  "origin": "http://127.0.0.1:18884",
+  "startupMs": null,
+  "calls": 48,
+  "rows": [
+    {
+      "id": "triage-1",
+      "family": "triage",
+      "mode": "local",
+      "ms": 913,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time"
+    },
+    {
+      "id": "tool-3",
+      "family": "tool",
+      "mode": "cloud",
+      "ms": 1478,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score"
+    },
+    {
+      "id": "code_review-2",
+      "family": "code_review",
+      "mode": "auto",
+      "ms": 930,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score"
+    },
+    {
+      "id": "retrieval-1",
+      "family": "retrieval",
+      "mode": "cloud",
+      "ms": 888,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.476
+    },
+    {
+      "id": "code_review-3",
+      "family": "code_review",
+      "mode": "auto",
+      "ms": 2479,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score",
+      "eta": 0.924
+    },
+    {
+      "id": "triage-2",
+      "family": "triage",
+      "mode": "local",
+      "ms": 941,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.904
+    },
+    {
+      "id": "math-1",
+      "family": "math",
+      "mode": "auto",
+      "ms": 1355,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.699
+    },
+    {
+      "id": "triage-3",
+      "family": "triage",
+      "mode": "local",
+      "ms": 850,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.921
+    },
+    {
+      "id": "retrieval-2",
+      "family": "retrieval",
+      "mode": "cloud",
+      "ms": 1334,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.1805
+    },
+    {
+      "id": "transform-1",
+      "family": "transform",
+      "mode": "local",
+      "ms": 1376,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.904
+    },
+    {
+      "id": "retrieval-3",
+      "family": "retrieval",
+      "mode": "cloud",
+      "ms": 1117,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.332
+    },
+    {
+      "id": "math-2",
+      "family": "math",
+      "mode": "auto",
+      "ms": 1845,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.351
+    },
+    {
+      "id": "continuity-1",
+      "family": "continuity",
+      "mode": "cloud",
+      "ms": 1046,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.2235
+    },
+    {
+      "id": "math-3",
+      "family": "math",
+      "mode": "auto",
+      "ms": 2891,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "cheap",
+      "reason": "subscription_score",
+      "eta": 1.596
+    },
+    {
+      "id": "transform-2",
+      "family": "transform",
+      "mode": "local",
+      "ms": 1248,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.921
+    },
+    {
+      "id": "redaction-1",
+      "family": "redaction",
+      "mode": "auto",
+      "ms": 1175,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.841
+    },
+    {
+      "id": "transform-3",
+      "family": "transform",
+      "mode": "local",
+      "ms": 1150,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.938
+    },
+    {
+      "id": "continuity-2",
+      "family": "continuity",
+      "mode": "cloud",
+      "ms": 828,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.115
+    },
+    {
+      "id": "tool-1",
+      "family": "tool",
+      "mode": "local",
+      "ms": 1542,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.0425
+    },
+    {
+      "id": "continuity-3",
+      "family": "continuity",
+      "mode": "cloud",
+      "ms": 1025,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.079
+    },
+    {
+      "id": "redaction-2",
+      "family": "redaction",
+      "mode": "auto",
+      "ms": 2743,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.596
+    },
+    {
+      "id": "code_review-1",
+      "family": "code_review",
+      "mode": "cloud",
+      "ms": 2669,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score",
+      "eta": 1.043
+    },
+    {
+      "id": "redaction-3",
+      "family": "redaction",
+      "mode": "auto",
+      "ms": 1054,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.841
+    },
+    {
+      "id": "tool-2",
+      "family": "tool",
+      "mode": "local",
+      "ms": 1655,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.147
+    },
+    {
+      "id": "triage-1",
+      "family": "triage",
+      "mode": "auto",
+      "ms": 1166,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.596
+    },
+    {
+      "id": "tool-3",
+      "family": "tool",
+      "mode": "local",
+      "ms": 1410,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.1955
+    },
+    {
+      "id": "code_review-2",
+      "family": "code_review",
+      "mode": "cloud",
+      "ms": 709,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score",
+      "eta": 1.079
+    },
+    {
+      "id": "retrieval-1",
+      "family": "retrieval",
+      "mode": "local",
+      "ms": 615,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.244
+    },
+    {
+      "id": "code_review-3",
+      "family": "code_review",
+      "mode": "cloud",
+      "ms": 2753,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score",
+      "eta": 1.043
+    },
+    {
+      "id": "triage-2",
+      "family": "triage",
+      "mode": "auto",
+      "ms": 757,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.6755555555555557
+    },
+    {
+      "id": "math-1",
+      "family": "math",
+      "mode": "cloud",
+      "ms": 1106,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.4048
+    },
+    {
+      "id": "triage-3",
+      "family": "triage",
+      "mode": "auto",
+      "ms": 974,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.5715
+    },
+    {
+      "id": "retrieval-2",
+      "family": "retrieval",
+      "mode": "local",
+      "ms": 873,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.1955
+    },
+    {
+      "id": "transform-1",
+      "family": "transform",
+      "mode": "auto",
+      "ms": 1404,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.5988181818181817
+    },
+    {
+      "id": "retrieval-3",
+      "family": "retrieval",
+      "mode": "local",
+      "ms": 599,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.147
+    },
+    {
+      "id": "math-2",
+      "family": "math",
+      "mode": "cloud",
+      "ms": 1031,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.3948181818181817
+    },
+    {
+      "id": "continuity-1",
+      "family": "continuity",
+      "mode": "local",
+      "ms": 964,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.0425
+    },
+    {
+      "id": "math-3",
+      "family": "math",
+      "mode": "cloud",
+      "ms": 2827,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "cheap",
+      "reason": "subscription_score",
+      "eta": 1.3455
+    },
+    {
+      "id": "transform-2",
+      "family": "transform",
+      "mode": "auto",
+      "ms": 2789,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.5198333333333331
+    },
+    {
+      "id": "redaction-1",
+      "family": "redaction",
+      "mode": "cloud",
+      "ms": 863,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.51475
+    },
+    {
+      "id": "transform-3",
+      "family": "transform",
+      "mode": "auto",
+      "ms": 1076,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.7095
+    },
+    {
+      "id": "continuity-2",
+      "family": "continuity",
+      "mode": "local",
+      "ms": 629,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.96
+    },
+    {
+      "id": "tool-1",
+      "family": "tool",
+      "mode": "auto",
+      "ms": 881,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.642375
+    },
+    {
+      "id": "continuity-3",
+      "family": "continuity",
+      "mode": "local",
+      "ms": 979,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.949
+    },
+    {
+      "id": "redaction-2",
+      "family": "redaction",
+      "mode": "cloud",
+      "ms": 2819,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.49225
+    },
+    {
+      "id": "code_review-1",
+      "family": "code_review",
+      "mode": "local",
+      "ms": 1175,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.96
+    },
+    {
+      "id": "redaction-3",
+      "family": "redaction",
+      "mode": "cloud",
+      "ms": 1173,
+      "status": 200,
+      "correct": false,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.6631666666666665
+    },
+    {
+      "id": "tool-2",
+      "family": "tool",
+      "mode": "auto",
+      "ms": 1259,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.57525
+    },
+    {
+      "id": "triage-1",
+      "family": "triage",
+      "mode": "cloud",
+      "ms": 1214,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.6671666666666665
+    },
+    {
+      "id": "tool-3",
+      "family": "tool",
+      "mode": "auto",
+      "ms": 1110,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.606
+    },
+    {
+      "id": "code_review-2",
+      "family": "code_review",
+      "mode": "local",
+      "ms": 1383,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.9675
+    },
+    {
+      "id": "retrieval-1",
+      "family": "retrieval",
+      "mode": "auto",
+      "ms": 850,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.4368333333333332
+    },
+    {
+      "id": "code_review-3",
+      "family": "code_review",
+      "mode": "local",
+      "ms": 1384,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.975
+    },
+    {
+      "id": "triage-2",
+      "family": "triage",
+      "mode": "cloud",
+      "ms": 954,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.6711666666666665
+    },
+    {
+      "id": "math-1",
+      "family": "math",
+      "mode": "local",
+      "ms": 641,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.061
+    },
+    {
+      "id": "triage-3",
+      "family": "triage",
+      "mode": "cloud",
+      "ms": 1051,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.6671666666666665
+    },
+    {
+      "id": "retrieval-2",
+      "family": "retrieval",
+      "mode": "auto",
+      "ms": 1084,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.4335
+    },
+    {
+      "id": "transform-1",
+      "family": "transform",
+      "mode": "cloud",
+      "ms": 1632,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.6631666666666665
+    },
+    {
+      "id": "retrieval-3",
+      "family": "retrieval",
+      "mode": "auto",
+      "ms": 1095,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.164
+    },
+    {
+      "id": "math-2",
+      "family": "math",
+      "mode": "local",
+      "ms": 1555,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 0.975
+    },
+    {
+      "id": "continuity-1",
+      "family": "continuity",
+      "mode": "auto",
+      "ms": 1030,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.135
+    },
+    {
+      "id": "math-3",
+      "family": "math",
+      "mode": "local",
+      "ms": 1247,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "cheap",
+      "reason": "expected_cost_within_time",
+      "eta": 1.061
+    },
+    {
+      "id": "transform-2",
+      "family": "transform",
+      "mode": "cloud",
+      "ms": 1113,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.536
+    },
+    {
+      "id": "redaction-1",
+      "family": "redaction",
+      "mode": "local",
+      "ms": 933,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.147
+    },
+    {
+      "id": "transform-3",
+      "family": "transform",
+      "mode": "cloud",
+      "ms": 1142,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.53675
+    },
+    {
+      "id": "continuity-2",
+      "family": "continuity",
+      "mode": "auto",
+      "ms": 1817,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.106
+    },
+    {
+      "id": "tool-1",
+      "family": "tool",
+      "mode": "cloud",
+      "ms": 969,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.39725
+    },
+    {
+      "id": "continuity-3",
+      "family": "continuity",
+      "mode": "auto",
+      "ms": 1026,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.135
+    },
+    {
+      "id": "redaction-2",
+      "family": "redaction",
+      "mode": "local",
+      "ms": 1615,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.061
+    },
+    {
+      "id": "code_review-1",
+      "family": "code_review",
+      "mode": "auto",
+      "ms": 2555,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score",
+      "eta": 1.106
+    },
+    {
+      "id": "redaction-3",
+      "family": "redaction",
+      "mode": "local",
+      "ms": 1534,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "expected_cost_within_time",
+      "eta": 1.147
+    },
+    {
+      "id": "tool-2",
+      "family": "tool",
+      "mode": "cloud",
+      "ms": 1260,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "cloud"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.3951666666666667
+    }
+  ]
+}

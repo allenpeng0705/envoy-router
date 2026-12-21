@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "family": "math",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 2,
+    "family": "math",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 3,
+    "family": "retrieval",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 4,
+    "family": "retrieval",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 5,
+    "family": "instruction",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 6,
+    "family": "instruction",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 7,
+    "family": "redaction",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 8,
+    "family": "redaction",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 9,
+    "family": "invoice",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 10,
+    "family": "invoice",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 11,
+    "family": "math",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 12,
+    "family": "reasoning",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 13,
+    "family": "code_review",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 14,
+    "family": "retrieval",
+    "first": "local",
+    "cutoff": 1,
+    "checked": true
+  },
+  {
+    "id": 15,
+    "family": "triage",
+    "first": "cloud",
+    "checked": false
+  },
+  {
+    "id": 16,
+    "family": "tool",
+    "first": "cloud",
+    "checked": false
+  }
+]

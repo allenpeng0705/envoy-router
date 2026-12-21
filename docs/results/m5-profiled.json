@@ -1,0 +1,649 @@
+{
+  "suite": "72872b6ada12e143b5d6790beba75fd573158c522c353d249e309682a4a75acf",
+  "localModel": "inkling-2-mini-sq-20",
+  "origin": "http://127.0.0.1:18884",
+  "startupMs": null,
+  "probes": {
+    "counts": {
+      "pass": 99,
+      "fail": 6,
+      "error": 0,
+      "unsupported": 15,
+      "pending": 0
+    },
+    "scores": [
+      {
+        "family": "extraction",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "extraction",
+        "level": 2,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "extraction",
+        "level": 3,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "instruction",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "instruction",
+        "level": 2,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "instruction",
+        "level": 3,
+        "quality": 0.7142857142857143,
+        "lower": 0.4488100949317584,
+        "upper": 0.9330045702581913,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "reasoning",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "reasoning",
+        "level": 2,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "reasoning",
+        "level": 3,
+        "quality": 0.5,
+        "lower": 0.2245686024103577,
+        "upper": 0.7754313975896423,
+        "early": false,
+        "production": 0,
+        "benchmark": 8,
+        "source": "band"
+      },
+      {
+        "family": "math",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "math",
+        "level": 2,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "math",
+        "level": 3,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "code_review",
+        "level": 1,
+        "quality": 0.8181818181818181,
+        "lower": 0.5890728722784786,
+        "upper": 0.9805246390943978,
+        "early": false,
+        "production": 0,
+        "benchmark": 9,
+        "source": "band"
+      },
+      {
+        "family": "continuity",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "continuity",
+        "level": 2,
+        "quality": 0.8,
+        "lower": 0.5623413251903742,
+        "upper": 0.9740037464253248,
+        "early": false,
+        "production": 0,
+        "benchmark": 3,
+        "source": "band"
+      },
+      {
+        "family": "triage",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "redaction",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "tool",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "transform",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      },
+      {
+        "family": "retrieval",
+        "level": 1,
+        "quality": 0.8571428571428571,
+        "lower": 0.6507021212445068,
+        "upper": 0.9914310768473058,
+        "early": false,
+        "production": 0,
+        "benchmark": 5,
+        "source": "band"
+      }
+    ],
+    "ms": 77422
+  },
+  "calls": 0,
+  "rows": [
+    {
+      "id": "code_review-2",
+      "family": "code_review",
+      "mode": "auto",
+      "ms": 1075,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score",
+      "eta": 0.764
+    },
+    {
+      "id": "code_review-3",
+      "family": "code_review",
+      "mode": "auto",
+      "ms": 1374,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score",
+      "eta": 0.9155
+    },
+    {
+      "id": "math-1",
+      "family": "math",
+      "mode": "auto",
+      "ms": 630,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.509
+    },
+    {
+      "id": "math-2",
+      "family": "math",
+      "mode": "auto",
+      "ms": 1372,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.568
+    },
+    {
+      "id": "math-3",
+      "family": "math",
+      "mode": "auto",
+      "ms": 1244,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "cheap",
+      "reason": "subscription_score",
+      "eta": 0.568
+    },
+    {
+      "id": "redaction-1",
+      "family": "redaction",
+      "mode": "auto",
+      "ms": 934,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.805
+    },
+    {
+      "id": "redaction-2",
+      "family": "redaction",
+      "mode": "auto",
+      "ms": 1461,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.868
+    },
+    {
+      "id": "redaction-3",
+      "family": "redaction",
+      "mode": "auto",
+      "ms": 1419,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.0646666666666667
+    },
+    {
+      "id": "triage-1",
+      "family": "triage",
+      "mode": "auto",
+      "ms": 591,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.6495
+    },
+    {
+      "id": "triage-2",
+      "family": "triage",
+      "mode": "auto",
+      "ms": 736,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.61875
+    },
+    {
+      "id": "triage-3",
+      "family": "triage",
+      "mode": "auto",
+      "ms": 846,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.6571666666666667
+    },
+    {
+      "id": "transform-1",
+      "family": "transform",
+      "mode": "auto",
+      "ms": 1376,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.892
+    },
+    {
+      "id": "transform-2",
+      "family": "transform",
+      "mode": "auto",
+      "ms": 1196,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.133
+    },
+    {
+      "id": "transform-3",
+      "family": "transform",
+      "mode": "auto",
+      "ms": 1145,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.1533333333333333
+    },
+    {
+      "id": "tool-1",
+      "family": "tool",
+      "mode": "auto",
+      "ms": 1548,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.917
+    },
+    {
+      "id": "tool-2",
+      "family": "tool",
+      "mode": "auto",
+      "ms": 1463,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.231
+    },
+    {
+      "id": "tool-3",
+      "family": "tool",
+      "mode": "auto",
+      "ms": 1417,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 1.3073333333333332
+    },
+    {
+      "id": "retrieval-1",
+      "family": "retrieval",
+      "mode": "auto",
+      "ms": 603,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.576
+    },
+    {
+      "id": "retrieval-2",
+      "family": "retrieval",
+      "mode": "auto",
+      "ms": 643,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.588
+    },
+    {
+      "id": "retrieval-3",
+      "family": "retrieval",
+      "mode": "auto",
+      "ms": 593,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.6053333333333334
+    },
+    {
+      "id": "continuity-1",
+      "family": "continuity",
+      "mode": "auto",
+      "ms": 966,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.7695
+    },
+    {
+      "id": "continuity-2",
+      "family": "continuity",
+      "mode": "auto",
+      "ms": 563,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.86625
+    },
+    {
+      "id": "continuity-3",
+      "family": "continuity",
+      "mode": "auto",
+      "ms": 975,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "standard",
+      "reason": "subscription_score",
+      "eta": 0.7645
+    },
+    {
+      "id": "code_review-1",
+      "family": "code_review",
+      "mode": "auto",
+      "ms": 1019,
+      "status": 200,
+      "correct": true,
+      "trace": [
+        "local"
+      ],
+      "outcomes": [
+        "unknown"
+      ],
+      "need": "hard",
+      "reason": "subscription_score",
+      "eta": 1.0673333333333332
+    }
+  ]
+}

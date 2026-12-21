@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 814
+  },
+  {
+    "id": 2,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 604
+  },
+  {
+    "id": 3,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 603
+  },
+  {
+    "id": 4,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 605
+  },
+  {
+    "id": 5,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 627
+  },
+  {
+    "id": 6,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 622
+  },
+  {
+    "id": 7,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 670
+  },
+  {
+    "id": 8,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 692
+  },
+  {
+    "id": 9,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 704
+  },
+  {
+    "id": 10,
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 701
+  },
+  {
+    "id": 11,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 12,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 13,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 14,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 15,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 0
+  },
+  {
+    "id": 16,
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 1
+  }
+]

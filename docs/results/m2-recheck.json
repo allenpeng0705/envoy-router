@@ -1,0 +1,76 @@
+{
+  "engine": "llama.cpp b10331 CPU Qwen3.5 0.8B Q4_K_M",
+  "startupMs": 1038,
+  "counts": {
+    "pass": 33,
+    "fail": 72,
+    "error": 0,
+    "unsupported": 15,
+    "pending": 0
+  },
+  "restartProbes": 0,
+  "enabled": [
+    {
+      "ms": 300,
+      "etaMs": 217,
+      "outcome": "verified"
+    },
+    {
+      "ms": 267,
+      "etaMs": 289,
+      "outcome": "verified"
+    },
+    {
+      "ms": 276,
+      "etaMs": 252,
+      "outcome": "verified"
+    },
+    {
+      "ms": 271,
+      "etaMs": 243,
+      "outcome": "verified"
+    },
+    {
+      "ms": 303,
+      "etaMs": 244,
+      "outcome": "verified"
+    },
+    {
+      "ms": 290,
+      "etaMs": 244,
+      "outcome": "verified"
+    }
+  ],
+  "disabled": [
+    {
+      "ms": 263,
+      "etaMs": 254,
+      "outcome": "verified"
+    },
+    {
+      "ms": 241,
+      "etaMs": 244,
+      "outcome": "verified"
+    },
+    {
+      "ms": 218,
+      "etaMs": 244,
+      "outcome": "verified"
+    },
+    {
+      "ms": 221,
+      "etaMs": 243,
+      "outcome": "verified"
+    },
+    {
+      "ms": 250,
+      "etaMs": 241,
+      "outcome": "verified"
+    },
+    {
+      "ms": 247,
+      "etaMs": 239,
+      "outcome": "verified"
+    }
+  ]
+}

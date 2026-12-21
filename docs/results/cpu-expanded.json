@@ -1,0 +1,463 @@
+{
+  "engine": "llama.cpp b10331 CPU Qwen3.5 0.8B Q4_K_M",
+  "counts": {
+    "pass": 20,
+    "fail": 55,
+    "error": 0,
+    "unsupported": 15,
+    "pending": 0
+  },
+  "restartProbes": 0,
+  "cases": [
+    {
+      "id": "extraction-1-1",
+      "outcome": "fail",
+      "ms": 188
+    },
+    {
+      "id": "instruction-1-1",
+      "outcome": "pass",
+      "ms": 80
+    },
+    {
+      "id": "reasoning-1-1",
+      "outcome": "pass",
+      "ms": 48
+    },
+    {
+      "id": "math-1-1",
+      "outcome": "pass",
+      "ms": 69
+    },
+    {
+      "id": "coding-1-1",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-1-2",
+      "outcome": "fail",
+      "ms": 184
+    },
+    {
+      "id": "instruction-1-2",
+      "outcome": "pass",
+      "ms": 80
+    },
+    {
+      "id": "reasoning-1-2",
+      "outcome": "fail",
+      "ms": 84
+    },
+    {
+      "id": "math-1-2",
+      "outcome": "fail",
+      "ms": 93
+    },
+    {
+      "id": "coding-1-2",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-1-3",
+      "outcome": "fail",
+      "ms": 193
+    },
+    {
+      "id": "instruction-1-3",
+      "outcome": "pass",
+      "ms": 90
+    },
+    {
+      "id": "reasoning-1-3",
+      "outcome": "pass",
+      "ms": 84
+    },
+    {
+      "id": "math-1-3",
+      "outcome": "fail",
+      "ms": 96
+    },
+    {
+      "id": "coding-1-3",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-1-4",
+      "outcome": "fail",
+      "ms": 192
+    },
+    {
+      "id": "instruction-1-4",
+      "outcome": "pass",
+      "ms": 95
+    },
+    {
+      "id": "reasoning-1-4",
+      "outcome": "pass",
+      "ms": 99
+    },
+    {
+      "id": "math-1-4",
+      "outcome": "fail",
+      "ms": 100
+    },
+    {
+      "id": "coding-1-4",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-1-5",
+      "outcome": "fail",
+      "ms": 191
+    },
+    {
+      "id": "instruction-1-5",
+      "outcome": "pass",
+      "ms": 87
+    },
+    {
+      "id": "reasoning-1-5",
+      "outcome": "pass",
+      "ms": 98
+    },
+    {
+      "id": "math-1-5",
+      "outcome": "fail",
+      "ms": 97
+    },
+    {
+      "id": "coding-1-5",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-2-1",
+      "outcome": "fail",
+      "ms": 238
+    },
+    {
+      "id": "instruction-2-1",
+      "outcome": "fail",
+      "ms": 147
+    },
+    {
+      "id": "reasoning-2-1",
+      "outcome": "fail",
+      "ms": 95
+    },
+    {
+      "id": "math-2-1",
+      "outcome": "fail",
+      "ms": 121
+    },
+    {
+      "id": "coding-2-1",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-2-2",
+      "outcome": "fail",
+      "ms": 230
+    },
+    {
+      "id": "instruction-2-2",
+      "outcome": "fail",
+      "ms": 124
+    },
+    {
+      "id": "reasoning-2-2",
+      "outcome": "pass",
+      "ms": 84
+    },
+    {
+      "id": "math-2-2",
+      "outcome": "fail",
+      "ms": 115
+    },
+    {
+      "id": "coding-2-2",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-2-3",
+      "outcome": "fail",
+      "ms": 210
+    },
+    {
+      "id": "instruction-2-3",
+      "outcome": "fail",
+      "ms": 140
+    },
+    {
+      "id": "reasoning-2-3",
+      "outcome": "fail",
+      "ms": 104
+    },
+    {
+      "id": "math-2-3",
+      "outcome": "fail",
+      "ms": 118
+    },
+    {
+      "id": "coding-2-3",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-2-4",
+      "outcome": "fail",
+      "ms": 220
+    },
+    {
+      "id": "instruction-2-4",
+      "outcome": "fail",
+      "ms": 150
+    },
+    {
+      "id": "reasoning-2-4",
+      "outcome": "pass",
+      "ms": 104
+    },
+    {
+      "id": "math-2-4",
+      "outcome": "fail",
+      "ms": 117
+    },
+    {
+      "id": "coding-2-4",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-2-5",
+      "outcome": "fail",
+      "ms": 200
+    },
+    {
+      "id": "instruction-2-5",
+      "outcome": "fail",
+      "ms": 149
+    },
+    {
+      "id": "reasoning-2-5",
+      "outcome": "fail",
+      "ms": 108
+    },
+    {
+      "id": "math-2-5",
+      "outcome": "fail",
+      "ms": 117
+    },
+    {
+      "id": "coding-2-5",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-3-1",
+      "outcome": "fail",
+      "ms": 192
+    },
+    {
+      "id": "instruction-3-1",
+      "outcome": "fail",
+      "ms": 120
+    },
+    {
+      "id": "reasoning-3-1",
+      "outcome": "fail",
+      "ms": 95
+    },
+    {
+      "id": "math-3-1",
+      "outcome": "fail",
+      "ms": 111
+    },
+    {
+      "id": "coding-3-1",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-3-2",
+      "outcome": "fail",
+      "ms": 189
+    },
+    {
+      "id": "instruction-3-2",
+      "outcome": "fail",
+      "ms": 106
+    },
+    {
+      "id": "reasoning-3-2",
+      "outcome": "fail",
+      "ms": 101
+    },
+    {
+      "id": "math-3-2",
+      "outcome": "fail",
+      "ms": 99
+    },
+    {
+      "id": "coding-3-2",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-3-3",
+      "outcome": "fail",
+      "ms": 188
+    },
+    {
+      "id": "instruction-3-3",
+      "outcome": "fail",
+      "ms": 115
+    },
+    {
+      "id": "reasoning-3-3",
+      "outcome": "fail",
+      "ms": 91
+    },
+    {
+      "id": "math-3-3",
+      "outcome": "fail",
+      "ms": 854
+    },
+    {
+      "id": "coding-3-3",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-3-4",
+      "outcome": "fail",
+      "ms": 175
+    },
+    {
+      "id": "instruction-3-4",
+      "outcome": "fail",
+      "ms": 107
+    },
+    {
+      "id": "reasoning-3-4",
+      "outcome": "fail",
+      "ms": 112
+    },
+    {
+      "id": "math-3-4",
+      "outcome": "fail",
+      "ms": 751
+    },
+    {
+      "id": "coding-3-4",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "extraction-3-5",
+      "outcome": "fail",
+      "ms": 192
+    },
+    {
+      "id": "instruction-3-5",
+      "outcome": "fail",
+      "ms": 112
+    },
+    {
+      "id": "reasoning-3-5",
+      "outcome": "fail",
+      "ms": 91
+    },
+    {
+      "id": "math-3-5",
+      "outcome": "fail",
+      "ms": 94
+    },
+    {
+      "id": "coding-3-5",
+      "outcome": "unsupported",
+      "ms": null
+    },
+    {
+      "id": "review-index-0",
+      "outcome": "fail",
+      "ms": 104
+    },
+    {
+      "id": "review-index-1",
+      "outcome": "pass",
+      "ms": 101
+    },
+    {
+      "id": "review-index-2",
+      "outcome": "pass",
+      "ms": 102
+    },
+    {
+      "id": "review-index-3",
+      "outcome": "fail",
+      "ms": 105
+    },
+    {
+      "id": "review-index-4",
+      "outcome": "pass",
+      "ms": 91
+    },
+    {
+      "id": "review-index-5",
+      "outcome": "fail",
+      "ms": 99
+    },
+    {
+      "id": "review-index-6",
+      "outcome": "pass",
+      "ms": 105
+    },
+    {
+      "id": "review-index-7",
+      "outcome": "pass",
+      "ms": 100
+    },
+    {
+      "id": "review-index-8",
+      "outcome": "fail",
+      "ms": 106
+    },
+    {
+      "id": "logic-chain-0",
+      "outcome": "fail",
+      "ms": 113
+    },
+    {
+      "id": "logic-chain-1",
+      "outcome": "pass",
+      "ms": 108
+    },
+    {
+      "id": "logic-chain-2",
+      "outcome": "pass",
+      "ms": 130
+    },
+    {
+      "id": "state-chain-0",
+      "outcome": "fail",
+      "ms": 226
+    },
+    {
+      "id": "state-chain-1",
+      "outcome": "fail",
+      "ms": 130
+    },
+    {
+      "id": "state-chain-2",
+      "outcome": "pass",
+      "ms": 136
+    }
+  ]
+}

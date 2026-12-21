@@ -1,0 +1,104 @@
+[
+  {
+    "name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+    "size": 391443627,
+    "sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/cudart-llama-bin-win-cuda-12.4-x64.zip"
+  },
+  {
+    "name": "llama-b10331-bin-macos-arm64.tar.gz",
+    "size": 11015762,
+    "sha256": "b1e0fd9895e4601e697563c5e0ac391a81910fcc7042597bb11b13a622a746af",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/llama-b10331-bin-macos-arm64.tar.gz"
+  },
+  {
+    "name": "llama-b10331-bin-macos-x64.tar.gz",
+    "size": 11287735,
+    "sha256": "4974283f41924d66b98b9f3a877b1b283aef007d185cccf524a4a1f22cacba3e",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/llama-b10331-bin-macos-x64.tar.gz"
+  },
+  {
+    "name": "llama-b10331-bin-ubuntu-arm64.tar.gz",
+    "size": 13374615,
+    "sha256": "b4330d32023f721fa290d80f48c56b9f4691674af8712fd0ef4c93ab2e81d71b",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/llama-b10331-bin-ubuntu-arm64.tar.gz"
+  },
+  {
+    "name": "llama-b10331-bin-ubuntu-vulkan-x64.tar.gz",
+    "size": 32516105,
+    "sha256": "eb63e47bdd562ccb4a1cfd6e4dbfd334ba494948ffe9d2e801bd6ed2301913be",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/llama-b10331-bin-ubuntu-vulkan-x64.tar.gz"
+  },
+  {
+    "name": "llama-b10331-bin-ubuntu-x64.tar.gz",
+    "size": 16505043,
+    "sha256": "9984060517edf7c2436991d8f635804586530b4642490fd4afc61ffad1d9f638",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/llama-b10331-bin-ubuntu-x64.tar.gz"
+  },
+  {
+    "name": "llama-b10331-bin-win-cpu-arm64.zip",
+    "size": 12236214,
+    "sha256": "58249dd20fe4b4bda186c17f093f45d1310ac8ce98c046fe2b8fa5c43b85f08d",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/llama-b10331-bin-win-cpu-arm64.zip"
+  },
+  {
+    "name": "llama-b10331-bin-win-cpu-x64.zip",
+    "size": 18399802,
+    "sha256": "defec84d389193c87aa3038d2bd6b8cb7ee0c2afcabfe04fcd069343f828e848",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/llama-b10331-bin-win-cpu-x64.zip"
+  },
+  {
+    "name": "llama-b10331-bin-win-cuda-12.4-x64.zip",
+    "size": 250680050,
+    "sha256": "77eaf749ea4af9ff72ce989e56e9df9ca173f36189ea25d9633b33998f4f1e21",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b10331/llama-b10331-bin-win-cuda-12.4-x64.zip"
+  },
+  {
+    "name": "strata-control-0.1.77-linux-aarch64.tar.gz",
+    "size": 80234932,
+    "sha256": "fb5e57d9274defe7e565dd8b5f84c2614844e1bee30a9429e7761795526859bb",
+    "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.77-linux-aarch64.tar.gz"
+  },
+  {
+    "name": "strata-control-0.1.77-macos-arm64.tar.gz",
+    "size": 43839840,
+    "sha256": "0bc5d71cad5a5a1ec324878bb16538413d9d5725e549c46a070baafdb90f7566",
+    "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.77-macos-arm64.tar.gz"
+  },
+  {
+    "name": "strata-control-0.1.78-linux-x86_64.tar.gz",
+    "size": 96682154,
+    "sha256": "5b240a63b304ef15f5d02eb7997ff4a3a58aaa01675b412de74243d9f169eaa8",
+    "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.78-linux-x86_64.tar.gz"
+  },
+  {
+    "name": "strata-control-0.1.78-windows-x86_64.zip",
+    "size": 63667055,
+    "sha256": "012ab7bbba0b38a5f1fec7d7a5bf902e6d3828bca35d6c20148a8f5cfc59ec0d",
+    "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.78-windows-x86_64.zip"
+  },
+  {
+    "name": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "size": 532517120,
+    "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+    "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf"
+  },
+  {
+    "name": "Qwen3.5-4B-Q4_K_M.gguf",
+    "size": 2740937888,
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf"
+  },
+  {
+    "name": "Qwen3.5-9B-Q4_K_M.gguf",
+    "size": 5680522464,
+    "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+    "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf"
+  },
+  {
+    "name": "Qwen3.5-2B-Q4_K_M.gguf",
+    "size": 1280835840,
+    "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+    "url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf"
+  }
+]

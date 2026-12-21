@@ -1,0 +1,257 @@
+import { ModelCatalog } from './catalog.ts'
+import { protocol } from './providers.ts'
+import { apiBase } from './adapter.ts'
+import { discoverLocal } from './discovery.ts'
+import { openAI } from './cloud.ts'
+import { gateway, localEndpoint } from './router.ts'
+import { Ledger } from './ledger.ts'
+import type { Deployment } from './plan.ts'
+
+import { restoreDeployment } from './profile.ts'
+import { supportedCount } from './evaluation.ts'
+import { Scheduler } from './scheduler.ts'
+import { homedir } from 'node:os'
+import { join, dirname } from 'node:path'
+import { mkdirSync, readFileSync, statSync } from 'node:fs'
+
+function number(name: string, fallback?: number) {
+  const raw = process.env[name]
+  if (!raw) return fallback
+  const value = Number(raw)
+  if (
+    !Number.isFinite(value) ||
+    value < 0 ||
+    value > Number.MAX_SAFE_INTEGER ||
+    (name.endsWith('QUALITY') ? value > 1 : !Number.isSafeInteger(value))
+  )
+    throw Error('Invalid setting ' + name)
+  return value
+}
+
+const {
+  LOCAL_URL = '',
+  LOCAL_MODEL = '',
+  SECONDARY_URL = '',
+  SECONDARY_MODEL = '',
+  REMOTE_URL = '',
+  REMOTE_MODEL = '',
+  REMOTE_TOKEN,
+  LOCAL_ONLY,
+  BACKGROUND,
+  PORT = '8787',
+  LEDGER_PATH,
+} = process.env
+if (LOCAL_ONLY && !['0', '1'].includes(LOCAL_ONLY)) throw Error('LOCAL_ONLY must be 1 or 0')
+const models: Deployment[] = []
+function timing(prefix: string) {
+  const rate = number(prefix + 'TOKENS_PER_SECOND')
+  return rate
+    ? {
+        rate,
+        load: number(prefix + 'LOAD_MS', 0)! / 1000,
+        queue: number(prefix + 'QUEUE_MS', 0)! / 1000,
+        prompt: number(prefix + 'PROMPT_MS', 0)! / 1000,
+        overhead: number(prefix + 'OVERHEAD_MS', 0)! / 1000,
+      }
+    : undefined
+}
+const privateRemote = process.env.ALLOW_PRIVATE_HTTPS === '1' && LOCAL_ONLY !== '1'
+const subscription = privateRemote && process.env.REMOTE_BILLING === 'subscription'
+if (subscription && process.env.REMOTE_COST && number('REMOTE_COST') !== 0)
+  throw Error('Use metered billing when dispatches cost money')
+const remoteOrigin =
+  REMOTE_URL && (LOCAL_ONLY !== '1' || new URL(REMOTE_URL).protocol === 'http:')
+    ? privateRemote
+      ? apiBase(REMOTE_URL)
+      : localEndpoint(REMOTE_URL)
+    : ''
+if (
+  privateRemote &&
+  (!remoteOrigin ||
+    !process.env.ENVOY_CLIENT_TOKEN?.trim() ||
+    process.env.ENVOY_CLIENT_TOKEN === REMOTE_TOKEN ||
+    (!subscription && !number('BUDGET')) ||
+    !LEDGER_PATH ||
+    LEDGER_PATH === ':memory:')
+)
+  throw Error(
+    'Private HTTPS requires REMOTE_URL, distinct client token, durable ledger and budget or explicitly included subscription',
+  )
+if (LOCAL_URL && remoteOrigin === localEndpoint(LOCAL_URL)) throw Error('Use distinct endpoints')
+const secondaryOrigin = SECONDARY_URL ? localEndpoint(SECONDARY_URL) : ''
+if (
+  secondaryOrigin &&
+  (secondaryOrigin === remoteOrigin || (LOCAL_URL && secondaryOrigin === localEndpoint(LOCAL_URL)))
+)
+  throw Error('Use distinct secondary endpoint')
+function add(kind: Deployment['kind'], url: string, model: string, secondary = false) {
+  const prefix = secondary ? 'SECONDARY_' : kind === 'local' ? 'LOCAL_' : 'REMOTE_'
+
+  if (url && model)
+    models.push({
+      kind,
+      origin: kind === 'cloud' ? remoteOrigin : localEndpoint(url),
+      secondary,
+      tools: process.env[prefix + 'TOOLS'] === '1',
+      protocol: kind === 'cloud' && privateRemote ? protocol(remoteOrigin) : undefined,
+      provider: kind === 'cloud' && privateRemote ? 'private' : undefined,
+      model,
+      context: number(prefix + 'CONTEXT'),
+      subscription: kind === 'cloud' && subscription,
+      cost:
+        kind === 'cloud' && subscription ? 0 : number(prefix + 'COST', kind === 'local' ? 0 : undefined),
+      timing: timing(prefix),
+      eta: number(prefix + 'ETA'),
+      quality: number(prefix + 'QUALITY', secondary ? 0.9 : kind === 'local' ? 0.7 : 0.95),
+      samples: number(prefix + 'SAMPLES', 0),
+    })
+}
+const cacheDir = join(homedir(), '.envoy-router')
+if (!LEDGER_PATH) mkdirSync(cacheDir, { recursive: true, mode: 0o700 })
+const ledger = new Ledger(LEDGER_PATH || join(cacheDir, 'history.db'))
+const catalog = new ModelCatalog(
+  join(LEDGER_PATH ? dirname(LEDGER_PATH) : cacheDir, 'catalog-v1.json'),
+  process.env.CATALOG_FILE,
+)
+await catalog.refresh()
+const mode = process.env.LOCAL_EVAL ?? 'auto'
+if (!['auto', 'off', 'quick', 'full'].includes(mode)) throw Error('Invalid LOCAL_EVAL')
+let trusted = false
+const scheduler = new Scheduler(
+  ledger,
+  () => (trusted ? models.find((m) => m.kind === 'local' && !m.secondary) : undefined),
+  mode === 'quick' ? 'quick' : 'full',
+  number('EVAL_IDLE_MS'),
+  number('EVAL_LIMIT', supportedCount),
+)
+const revisions = (m: Deployment, metadata: Record<string, unknown> = {}) => {
+  restoreDeployment(
+    m,
+    {
+      ...metadata,
+      override:
+        process.env[
+          m.secondary ? 'SECONDARY_REVISION' : m.kind === 'local' ? 'LOCAL_REVISION' : 'REMOTE_REVISION'
+        ],
+    },
+    ledger,
+  )
+}
+const direct = openAI(process.env)
+if (direct && (!LEDGER_PATH || LEDGER_PATH === ':memory:'))
+  throw Error('Direct OpenAI requires a persistent LEDGER_PATH')
+const origins = LOCAL_URL
+  ? [LOCAL_URL]
+  : process.env.AUTO_DISCOVER === '0'
+    ? []
+    : ['8080', '11434']
+        .filter(
+          (port) =>
+            port !== PORT &&
+            'http://127.0.0.1:' + port !== remoteOrigin &&
+            'http://127.0.0.1:' + port !== secondaryOrigin,
+        )
+        .map((port) => 'http://127.0.0.1:' + port)
+async function refreshSecondary() {
+  if (!secondaryOrigin) return
+  const match = await discoverLocal([secondaryOrigin], ledger, SECONDARY_MODEL)
+  const old = models.findIndex((m) => m.secondary)
+  if (old >= 0) models.splice(old, 1)
+  if (!match) return
+  add('local', match.origin, match.model, true)
+  const m = models.at(-1)!
+  if (match.context) m.context = Math.min(m.context ?? Infinity, match.context)
+  m.structured = match.structured
+  revisions(m, match.metadata)
+}
+async function refresh() {
+  let rejected = false
+  const match = await discoverLocal(origins, ledger, LOCAL_MODEL, !!LOCAL_URL, () => {
+    rejected = true
+  })
+  if (!match) {
+    trusted = false
+    const previous = models.findIndex((m) => m.kind === 'local' && !m.secondary)
+    if (previous >= 0 && (rejected || !(LOCAL_URL && LOCAL_MODEL))) models.splice(previous, 1)
+    else if (previous >= 0) {
+      // Preserve a manually configured endpoint, but retire unconfirmed evidence.
+      const unknown = { ...models[previous], structured: false, context: number('LOCAL_CONTEXT') }
+      revisions(unknown)
+      models[previous] = unknown
+    }
+    scheduler.changed()
+    return
+  }
+  if (!models.some((m) => m.kind === 'local' && !m.secondary)) add('local', match.origin, match.model)
+  const local = models.find((m) => m.kind === 'local' && !m.secondary)
+  if (!local) return
+  const updated = {
+    ...local,
+    origin: match.origin,
+    model: match.model,
+    structured: match.structured,
+    context: match.context
+      ? Math.min(number('LOCAL_CONTEXT') ?? Infinity, match.context)
+      : number('LOCAL_CONTEXT'),
+  }
+  revisions(updated, match.metadata)
+  models[models.indexOf(local)] = updated
+  trusted =
+    mode !== 'off' &&
+    !!match.metadata &&
+    (match.structured || match.localTag || mode === 'quick' || mode === 'full')
+  scheduler.changed()
+}
+if (LOCAL_URL && LOCAL_MODEL) {
+  add('local', LOCAL_URL, LOCAL_MODEL)
+  revisions(models[0])
+}
+// Resolve local versus remote metadata before accepting any user prompt.
+await refresh()
+await refreshSecondary()
+if (direct) models.push({ ...direct, eta: number('REMOTE_ETA'), timing: timing('REMOTE_') })
+if (REMOTE_URL && LOCAL_ONLY !== '1') {
+  if (!REMOTE_MODEL || !REMOTE_TOKEN) throw Error('Explicit REMOTE_MODEL and REMOTE_TOKEN required')
+  if (privateRemote && !subscription && number('REMOTE_COST') === undefined)
+    throw Error('Private HTTPS requires REMOTE_COST')
+  add('cloud', REMOTE_URL, REMOTE_MODEL)
+}
+for (const m of models) if (m.kind === 'cloud') revisions(m)
+// Optional controlled replay is read locally. No provider is called for comparison.
+const replayPath = process.env.POLICY_REPLAY
+if (process.env.POLICY_BASELINE === '1') ledger.learning.reset()
+else if (replayPath) {
+  if (statSync(replayPath).size > 2097152) throw Error('Replay exceeds 2 MiB')
+  ledger.learning.evaluate(JSON.parse(readFileSync(replayPath, 'utf8')))
+}
+const server = gateway(LOCAL_URL, LOCAL_MODEL, {
+  models,
+  catalog,
+  scheduler,
+  token: REMOTE_TOKEN,
+  openAIKey: direct ? process.env.OPENAI_API_KEY : undefined,
+  clientToken: direct || privateRemote ? process.env.ENVOY_CLIENT_TOKEN : undefined,
+  ledger,
+  policy: {
+    localOnly: LOCAL_ONLY === '1',
+    background: BACKGROUND === '1',
+    softTarget: number('SOFT_TARGET'),
+    requireVerified: process.env.REQUIRE_VERIFIED === '1',
+    disableColdTrial: process.env.COLD_TRIAL === '0',
+    deadline: number('DEADLINE'),
+    budget: number('BUDGET'),
+    subscriptionLimit: subscription ? number('REMOTE_DAILY_CALLS') : undefined,
+  },
+})
+server.listen(Number(PORT), '127.0.0.1', () => {
+  const address = server.address()
+  if (address && typeof address !== 'string') console.log('http://127.0.0.1:' + address.port)
+})
+
+const update = setInterval(() => {
+  void Promise.all([refresh(), refreshSecondary(), catalog.refresh()]).catch(() =>
+    console.error('Discovery refresh failed'),
+  )
+}, 30000)
+update.unref()
+server.once('close', () => clearInterval(update))

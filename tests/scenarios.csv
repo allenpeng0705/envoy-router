@@ -1,0 +1,44 @@
+id,stage,setup,stimulus,expected_calls,assertion
+E01,M1,No endpoints,Submit extraction,-,Explicit no eligible model error
+E02,M1,Local only,Submit supported task,L,Return correct answer without cloud traffic
+E03,M1,Authorized cloud only,Submit supported task,C,Return answer and record one charge
+E04,M1,Both available and probes blocked,Submit first task,ANY1,Complete before releasing probes
+E05,M1,Strong local history and checked extraction,Submit simple invoice,L,Economy selected and amount correct
+E06,M1,Weak local reasoning and high impact,Submit complex invoice,C,Quality selected and no local attempt
+E07,M1,Moderate evidence and cheaper local plan,Submit verifiable invoice,L,Balanced selected and expected costs recorded
+E08,M1,Local returns malformed JSON,Require valid JSON,L>C,One recovered task and both attempts charged
+E09,M1,Local returns subtotal and independent check available,Require amount due,L>C,Reject wrong numeric value and credit only cloud for correctness
+E10,M1,Local only and schema check only,Return valid JSON with wrong total,L,Format passes and correctness remains unknown
+E11,M1,Local-only policy and cloud healthy,Force invalid local output,L,Explicit failure with zero cloud traffic
+E12,M1,Both return invalid answers,Require valid JSON,L>C,Stop at two failures with no retry loop
+E13,M1,Local timeout with retry time reserved,Submit extraction,L>C,Recover once and record operational failure
+E14,M1,Local in progress,Cancel client request,L,No retry or unearned success after cancellation
+E15,M1,Local stalls until deadline,Expire deadline,L,Terminal timeout and no cloud dispatch
+E16,M1,Cloud only and unknown price,Apply strict spending cap,-,Reject before inference
+E17,M1,Cloud only and shared budget for one call,Release two requests together,C,Exactly one reservation succeeds
+E18,M1,Local 8K runtime and 128K catalog,Submit 10K tokens with authorized cloud,C,No oversized local attempt
+E19,M1,Invalid catalog refresh and cached profile,Restart offline and submit local task,L,Last valid profile retained
+E20,M1,Local-only with synthetic secret marker,Submit and inspect logs and stored data,L,No prompt marker or credential persisted or sent to cloud
+E21,M1,Direct cloud costs 0.10 and local requires guaranteed fallback totaling 0.12,Apply 0.10 hard cap with both endpoints,C,Reject combined route despite lower expected cost
+E22,M2,Local alias switches revision,Restart and wait for evaluation,B,New fingerprint evaluated without old history
+E23,M2,Prior 0.80 weight 5 and frozen probes,Run 18 verified passes and 2 failures,L*20,Posterior equals 0.88 after restart
+E24,M2,Crash after durable outcome before score update,Restart and replay event twice,-,Exactly one update survives recovery
+E25,M2,Background evaluation active,Submit interactive task then release idle gate,MIX,Foreground request precedes next probe and probes resume
+E26,M2,Local benchmark fails with cloud available,Run isolated evaluation,B,No cloud fallback or production score event
+E27,M2,Unchanged deployment and completed suite,Restart within cache lifetime,-,No duplicate evaluations
+E28,M3,Two local models and local-only policy,Force first model failure,L>S,Stronger local endpoint recovers
+E29,M3,Conversation with completed tool action,Switch endpoint on follow-up,L>C,Preserve permitted state and execute action once
+E30,M3,Local response already streaming,Disconnect upstream after first chunk,L,Report interrupted stream without substituted response
+E31,M3,Local history contains private marker,Request escalation with restricted history,L,No private context transmitted
+E32,M4,Recurring distractor failures,Run evolution cycle,B,Generated checks verified and reference suite hash unchanged
+E33,M4,Candidate reduces cost but misses quality floor,Replay frozen holdout,-,Previous policy stays active
+E34,M4,Candidate passes all promotion gates,Activate then inject quality regression,-,Rollback restores previous policy version
+E35,M4,Sparse labels and unverified answers,Run training cycle,-,No promotion on insufficient evidence
+E36,M1,Equal quality local 43200s cloud 180s both authorized,Interactive request without explicit target,C,Skip slow local before dispatch even in Economy
+E37,M1,Same deployments as E36 with cheaper local,Background job with 14h window,L,Local meets window and minimizes cost
+E38,M1,Local only requires 43200s,Set 240s hard deadline,-,Reject early without cloud traffic
+E39,M1,Local requires 90s and mandatory retry reserve is 180s,Set 240s deadline with direct cloud eligible,C,Bypass local to preserve completion window
+E40,M1,Local estimated 30s stalls and retry reserve is 180s,Advance clock to 60s cutoff under 240s deadline,L>C,Cancel first attempt and complete within deadline
+E41,M2,Local fast when idle and cloud authorized,Inject queue backlog before dispatch,C,Refresh timing without lowering local correctness
+E42,M2,Local rate unknown and no other permitted endpoint,Allow bounded best effort local request,L,Report provisional timing and learn from completed call
+E43,M2,Local first token fast but sustained generation slow,Request long interactive output with timely cloud,C,Rank by completion time rather than first token

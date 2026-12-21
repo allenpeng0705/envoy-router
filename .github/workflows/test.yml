@@ -1,0 +1,32 @@
+name: Offline tests
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:unfamiliar
+      - run: npm run baseline
+      - run: npm run --silent test:report
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/setup-local.ps1
+
+      - if: github.event_name == 'schedule'
+        run: npm run test:mixed -- 2000 ${{ github.run_number }}
+      - if: github.event_name == 'schedule'
+        run: npm run --silent test:policy
