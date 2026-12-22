@@ -1,4 +1,9 @@
 import { issuedShadow, verifyShadow, type RequestShadow } from './request-score.ts'
+import {
+  issuedCapability,
+  verifyCapability,
+  type CapabilityShadow,
+} from './capability.ts'
 import { createHash } from 'node:crypto'
 import { freezeDecision, rebuildDecision, type DecisionContext } from './decision-replay.ts'
 import type { Scorer } from './score-snapshot.ts'
@@ -9,6 +14,7 @@ export type ScoreCapture = () => [
   ...Parameters<ScoreBuffer['capture']>,
   DecisionContext?,
   RequestShadow?,
+  CapabilityShadow?,
 ]
 const binding = (fp: string) =>
   createHash('sha256')
@@ -22,6 +28,7 @@ type Coverage =
       captured: number
       snapshot: Snapshot
       requestShadow?: RequestShadow | null
+      capabilityShadow?: CapabilityShadow | null
     }
 export class ScoreHistory {
   private db: DatabaseSync
@@ -115,6 +122,7 @@ export class ScoreHistory {
     try {
       const snapshot: Snapshot & {
         requestShadow?: RequestShadow
+        capabilityShadow?: CapabilityShadow
         detail?: ReturnType<typeof freezeDecision>
       } = JSON.parse(String(row.payload))
       replayScores(snapshot.input)
@@ -135,8 +143,18 @@ export class ScoreHistory {
           requestShadow = null
         }
       }
+      let capabilityShadow: CapabilityShadow | null | undefined
+      if (snapshot.capabilityShadow !== undefined) {
+        try {
+          if (!requestShadow) throw Error()
+          capabilityShadow = verifyCapability(snapshot.capabilityShadow, requestShadow)
+        } catch {
+          capabilityShadow = null
+        }
+      }
       return {
         ...(requestShadow === undefined ? {} : { requestShadow }),
+        ...(capabilityShadow === undefined ? {} : { capabilityShadow }),
         coverage: 'compact',
         detail: snapshot.detail,
         sequence: Number(row.seq),
@@ -167,7 +185,12 @@ export class ScoreHistory {
       if (!snapshot || args[3].some((m) => !m.fingerprint)) throw Error('Incomplete candidate identity')
       const detail =
         this.full && context?.baseline ? freezeDecision(snapshot, task, models, context) : undefined
-      payload = JSON.stringify({ ...snapshot, detail, requestShadow: issuedShadow(args[8]) })
+      payload = JSON.stringify({
+        ...snapshot,
+        detail,
+        requestShadow: issuedShadow(args[8]),
+        capabilityShadow: issuedCapability(args[9]),
+      })
       bindings = JSON.stringify(args[3].map((m) => binding(m.fingerprint!)))
     } catch {
       return book()

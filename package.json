@@ -43,6 +43,8 @@
     "test:score-benchmark": "node --import ./tests/offline.ts tests/score-benchmark.ts",
     "ladder": "node src/ladder-bank.ts",
     "test:request-score": "node --import ./tests/offline.ts --test tests/request-score.test.ts",
+    "test:capability": "node --import ./tests/offline.ts --test tests/capability.test.ts",
+    "test:margin": "node --import ./tests/offline.ts --test tests/margin.test.ts",
     "test:request-benchmark": "node --import ./tests/offline.ts tests/request-benchmark.ts",
     "test:request-live": "node --import ./tests/offline.ts tests/request-holdout.ts",
     "test:intelligence": "node --import ./tests/offline.ts --test tests/intelligence.test.ts",

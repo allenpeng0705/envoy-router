@@ -4,6 +4,14 @@ Working contract for [adaptive routing](adaptive-scoring.md). The running ledger
 
 The [M9.2 diagnostic ladder](results/m92.md) uses `difficulty-v1` and a separate content digest. Historical decisions retain `heuristic-v1` and their original bands. A task band alone cannot certify a new request score or relabel historical outcomes.
 
+## M9.5 margin shadow
+
+Each capability candidate also stores a `margin-v1` diagnostic. It uses the frozen comparison rows, the request status and whether the deployment identity is provisional. Headroom is recorded only for comparable curves. A `holds` margin is not a routing decision.
+
+## M9.4 capability shadow
+
+The optional `capabilityShadow` object sits alongside `requestShadow`. It uses `capability-compare-v1` and the same `difficulty-v1` ladder. Capture freezes compact probe and reference curves for each admitted candidate, then compares them with the request requirement. Candidate IDs stay snapshot-local. Screening priors never enter the comparison. A candidate `clears` only when every measured compatible curve has a lower bound at least as high as the required point. Missing bounds, untested levels, context-band mismatches and abstentions stay insufficient. Shadow verification recomputes the comparison from the frozen curves and omits incompatible records. It cannot change the recorded route.
+
 ## M9.3 request shadow
 
 The optional `requestShadow` object sits alongside the original candidate snapshot. It has its own `request-features-v1` dictionary, `request-rules-v1` scorer and `difficulty-v1` ladder. It is computed once before reservation for a request with history enabled. All replans reuse it. Missing identity or dropped capture retains the existing coverage semantics. Baseline replay uses only its original fields. Shadow verification reruns the deterministic rules against bounded features and omits incompatible estimates from use. It cannot replay text extraction.

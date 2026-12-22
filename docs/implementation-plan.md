@@ -2,7 +2,7 @@
 
 ## Milestone assessment after M8.8
 
-**[M9.3 lightweight request scoring](results/m93.md) is implemented in opt-in shadow mode.** M9.4 is next. Evidence remains insufficient for broad autonomous promotion. M1 through M8 are aligned with their current implementation roles. That meets the entry criterion for shadow development. Each milestone still has open release criteria. The [M2, M4, M5 and M6 report](results/readiness.md) records the supported scope and validation limits. Alignment does not authorize production overrides.
+**[M9.5 adaptive margins](results/m95.md) is implemented in opt-in shadow mode.** M9.6 is next. Evidence remains insufficient for broad autonomous promotion. M1 through M8 are aligned with their current implementation roles. That meets the entry criterion for shadow development. Each milestone still has open release criteria. The [M2, M4, M5 and M6 report](results/readiness.md) records the supported scope and validation limits. Alignment does not authorize production overrides.
 
 The [M9.0c verification](results/m90c.md) passed 290 automated tests from a clean package and all [43 scenarios](results/m90c-report.jsonl). The [foundation checks](results/foundation.md) cover earlier live recovery and invoice timing. The 2,000-request simulation finished with zero outstanding reservations. These checks cover regressions. Each row below identifies the additional evidence needed for completion.
 
@@ -55,7 +55,9 @@ The [pre-implementation review](m9-review.md) records current limitations, migra
 - [x] M9.2 Define versioned shared difficulty ladders, bind existing probes, estimate supported levels with simultaneous lower bounds and replay independent engine runs. [Results and limits](results/m92.md).
 - [x] M9.2b Add weak benchmark priors, separate reference groups, demand-driven idle scheduling and bounded learning from checked or reviewed primary outcomes. [Scope and results](results/m92b.md).
 - [x] M9.3 Implement bounded feature extraction and shadow request scoring. Keep live dispatch and historical baseline replay unchanged. [Validation and limits](results/m93.md).
-- [ ] M9.4–6 Build deployment-specific capability estimates, adaptive margins and evidence updates for both local and cloud models.
+- [x] M9.4 Compare the request descriptor with compatible deployment capability curves in shadow mode. Keep live dispatch unchanged. [Validation and limits](results/m94.md).
+- [x] M9.5 Apply provisional adaptive margins to comparable shadow curves. Keep live dispatch unchanged. [Validation and limits](results/m95.md).
+- [ ] M9.6 Update capability evidence for both local and cloud models from verified outcomes.
 - [ ] M9.7 Validate provider token estimates and latency limits, validate metered account budgets under concurrency and verify all four recovery directions across live engines.
 - [ ] M9.8 Exercise upgrades, downgrades, cloud swaps, drift and compatible profile restoration.
 - [ ] M9.9 Compare changed decisions against independent paired outcomes. Benchmark 1–64 deployments and compare shortlisting with exhaustive route selection before activation.

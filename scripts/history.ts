@@ -84,6 +84,7 @@ if (import.meta.main) {
               sequence: row.sequence,
               captured: row.captured,
               requestShadow: row.requestShadow,
+              capabilityShadow: row.capabilityShadow,
               choice: row.snapshot.choice,
               excluded: row.snapshot.excluded,
               ...replayScores(row.snapshot.input),

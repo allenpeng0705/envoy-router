@@ -2,7 +2,7 @@
 
 Start with the [history and scorer contracts](scoring-data.md) to support interchangeable rule-based and learned scorers, privacy-preserving evidence and historical replay.
 
-Design proposal. No runtime change. The current planner accepts unknown context limits and generates alternatives only for local-first attempts. Introduce the new decisions in shadow mode before changing dispatch. Preserve M8 verification and release gates.
+Design proposal. [M9.3](results/m93.md) records request difficulty in shadow mode. [M9.4](results/m94.md) compares that descriptor with measured deployment curves. Live dispatch still uses the baseline planner. Preserve M8 verification and release gates.
 
 ## 1. Decisions on the request path
 
@@ -55,6 +55,10 @@ The ledger reads at most 128 recent attempts per fingerprint within the last sev
 Full evaluation retains startup and targeted baseline probes. During remaining baseline work one dispatch in four per model can draw from the separate bank. Once the baseline and existing failure variants finish, any remaining budget can serve this bank. Prioritize recent relevant failures, demand and uncertain results. A foreground request interrupts the worker. A cancelled probe contributes no grade. No demand means no additional probes. Unknown grades stay unresolved until fresh evidence is available. This extension has no cloud inference path.
 
 The [M9.2b report](results/m92b.md) records the statistical assumptions. The benchmark covers literal one-number records only. Its 80 distinct fixtures share a task construction and were authored together. Treat bounds as conditional benchmark diagnostics. Independent production validation and more diverse sources remain necessary before using them for routing.
+
+### M9.5 margin contract
+
+[M9.5](results/m95.md) applies this formula in shadow mode with provisional constants: buffer 10, request uncertainty 0 or 10, and drift penalty 10 for a provisional identity. Missing bounds stay insufficient. A held margin does not change dispatch.
 
 ### Future margin policy
 

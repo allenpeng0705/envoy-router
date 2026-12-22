@@ -605,6 +605,23 @@ Both compact and full history include this assessment. With history disabled, th
 
 No assessment changes the route. Run `npm run test:request-score` for offline tests or `npm run test:request-benchmark` to measure the local cost. The optional `npm run --silent test:request-live -- http://127.0.0.1:8080 my-model` makes 24 synthetic requests to the named local engine. It leaves the gateway ledger unchanged.
 
+## Compare request difficulty with capability
+
+Enable [optional score history](#optional-score-history), send a request and read the same score record used for request difficulty. Candidate IDs match the frozen snapshot order.
+
+~~~powershell
+$row = npm run --silent history -- score history.db REQUEST_ID | ConvertFrom-Json
+$row.capabilityShadow.candidates | ForEach-Object {
+  $_.id
+  $_.status
+  $_.rows | Format-Table track,point,source,capability,lower,conservativeGap,status
+  $_.margin.status
+  $_.margin.rows | Format-Table source,margin,headroom,status
+}
+~~~
+
+`GET /router/ladders` also includes compact `capability.curves` for each deployment. A candidate `clears` only when every measured compatible curve has a lower bound at least as high as the request point. The nested `margin` then subtracts a provisional buffer, model uncertainty, request uncertainty and drift penalty. Sparse probes, missing bounds and abstained requests stay `insufficient`. Neither result changes the route. Run `npm run test:capability` and `npm run test:margin` for offline tests. See the [M9.4 report](docs/results/m94.md) and [M9.5 report](docs/results/m95.md).
+
 ## Decision replay and grade corrections
 
 For new baseline decisions, enable full capture before starting the gateway. The example uses PowerShell. Full mode requires a positive retention period. The default mode with retention enabled is compact.

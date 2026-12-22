@@ -1,4 +1,5 @@
 import { requestShadow, type RequestShadow } from './request-score.ts'
+import { capabilityShadow, curves, type CapabilityShadow } from './capability.ts'
 import { registryIdentity } from './registry.ts'
 import type { ScoreBuffer } from './score-snapshot.ts'
 import { assess, scoringVersion, requirements, recoveryScore } from './scoring.ts'
@@ -118,6 +119,7 @@ export function gateway(origin: string, model: string, options?: Options) {
             deploymentId: registryIdentity(m).deploymentId,
             provisional: m.provisional,
             screening: intelligence(m, ledger, now),
+            capability: { version: 'capability-compare-v1', curves: curves(m, ledger, now) },
             report: m.fingerprint
               ? probeReport(
                   m.fingerprint,
@@ -428,22 +430,34 @@ export function gateway(origin: string, model: string, options?: Options) {
           group(route.first.subscription ? route.first : (route.second ?? route.first)),
           route.first.subscription && route.second?.subscription ? group(route.second) : undefined,
           ledger.scores.enabled
-            ? () => [
-                task,
-                input.messages.length,
-                !!session.tools,
-                eligibleModels(snapshotModels, task, snapshotPolicy),
-                roster.length,
-                route.first,
-                route.second,
-                {
-                  gradeCutoff,
-                  policy: snapshotPolicy,
-                  route,
-                  baseline: version === 'baseline' && !activated,
-                },
-                shadowTask,
-              ]
+            ? () => {
+                const admitted = eligibleModels(snapshotModels, task, snapshotPolicy)
+                let shadowCapability: CapabilityShadow | undefined
+                if (shadowTask) {
+                  try {
+                    shadowCapability = capabilityShadow(shadowTask, admitted, ledger)
+                  } catch {
+                    /* Optional diagnostics never block the baseline. */
+                  }
+                }
+                return [
+                  task,
+                  input.messages.length,
+                  !!session.tools,
+                  admitted,
+                  roster.length,
+                  route.first,
+                  route.second,
+                  {
+                    gradeCutoff,
+                    policy: snapshotPolicy,
+                    route,
+                    baseline: version === 'baseline' && !activated,
+                  },
+                  shadowTask,
+                  shadowCapability,
+                ]
+              }
             : undefined,
         )
       let snapshotModels = candidates
