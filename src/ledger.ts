@@ -653,7 +653,7 @@ export class Ledger {
     }
   }
   // Bound the scan before joining decisions and the latest trusted downstream grades.
-  ladderHistory(fp: string, since: number, now: number) {
+  ladderHistory(fp: string, since: number, now: number, ordinal: 1 | 2 = 1) {
     return this.db
       .prepare(
         `
@@ -668,13 +668,13 @@ export class Ledger {
         json_extract(r.decision,'$.reviewBand') AS band,
         json_extract(r.decision,'$.need') AS need
       FROM recent a JOIN requests r ON r.id=a.id LEFT JOIN grades g ON g.id=a.id
-      WHERE a.ordinal=1 AND r.state IN ('ok','failed') AND
+      WHERE a.ordinal=? AND r.state IN ('ok','failed') AND
         ((a.bucket IS NOT NULL AND a.outcome IN ('verified','invalid')) OR
         (a.bucket IS NULL AND a.outcome='unknown' AND g.correct IS NOT NULL))
       ORDER BY family,level,need,a.bucket
       `,
       )
-      .all(fp, since, now)
+      .all(fp, since, now, ordinal)
   }
   evidence(fp: string, bucket: string, since = 0, level?: number, ordinal: 1 | 2 = 1) {
     const row = this.db

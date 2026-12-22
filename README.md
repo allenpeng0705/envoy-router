@@ -79,7 +79,7 @@ Each entry describes a model as deployed at a particular endpoint. Possible back
 
 ## Inspect request difficulty
 
-[Shadow assessment](QuickStart.md#inspect-request-difficulty) records task requirements on the same scale as capability probes when score history is enabled. [Capability comparison](QuickStart.md#compare-request-difficulty-with-capability) then checks those requirements against each admitted deployment's measured curves. Both steps use local rules and add no inference calls. The current router continues to make the dispatch decision. See [M9.3 results](docs/results/m93.md), [M9.4 results](docs/results/m94.md) and [M9.5 results](docs/results/m95.md).
+[Shadow assessment](QuickStart.md#inspect-request-difficulty) records task requirements on the same scale as capability probes when score history is enabled. [Capability comparison](QuickStart.md#compare-request-difficulty-with-capability) then checks those requirements against each admitted deployment's measured curves. Both steps use local rules and add no inference calls. The current router continues to make the dispatch decision. See [M9.3 results](docs/results/m93.md), [M9.4 results](docs/results/m94.md), [M9.5 results](docs/results/m95.md) and [M9.6 results](docs/results/m96.md).
 
 ## How the router learns what a model can do
 

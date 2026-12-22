@@ -6,6 +6,12 @@ import type { Ledger } from './ledger.ts'
 import type { Deployment } from './plan.ts'
 import { verifyShadow, type RequestShadow } from './request-score.ts'
 import { candidateMargin, marginVersion } from './margin.ts'
+import {
+  productionEvidence,
+  unexpectedFailure,
+  validEvidence,
+  type ProductionEvidence,
+} from './evidence.ts'
 
 export const compareVersion = 'capability-compare-v1'
 export type Curve = Readonly<{
@@ -144,15 +150,25 @@ export function capabilityShadow(
   const candidates = models.map((m, id) => {
     const measured = curves(m, db, now)
     const compared = compareCapability(shadow, measured)
+    const production = productionEvidence(m, db, now)
+    const withdrawn = unexpectedFailure(shadow, production)
+    const status = withdrawn ? ('insufficient' as const) : compared.status
+    const margin = withdrawn
+      ? candidateMargin([], {
+          request: shadow.estimate.status,
+          provisional: !!m.provisional,
+        })
+      : candidateMargin(compared.rows, {
+          request: shadow.estimate.status,
+          provisional: !!m.provisional,
+        })
     return {
       id,
-      status: compared.status,
+      status,
       curves: measured,
       rows: compared.rows,
-      margin: candidateMargin(compared.rows, {
-        request: shadow.estimate.status,
-        provisional: !!m.provisional,
-      }),
+      production,
+      margin: withdrawn ? { ...margin, status: 'insufficient' as const } : margin,
     }
   })
   const result = {
@@ -206,26 +222,38 @@ export function verifyCapability(value: CapabilityShadow, shadow: RequestShadow)
     check(
       candidate &&
         candidate.id === id &&
-        Object.keys(candidate).length === 5 &&
+        Object.keys(candidate).length === 6 &&
         Array.isArray(candidate.curves) &&
         candidate.curves.length <= 256,
     )
     candidate.curves.forEach(validCurve)
     const compared = compareCapability(clean, candidate.curves)
-    check(candidate.status === compared.status)
     check(JSON.stringify(candidate.rows) === JSON.stringify(compared.rows))
+    check(validEvidence(candidate.production as ProductionEvidence))
+    const withdrawn = unexpectedFailure(clean, candidate.production)
+    const status = withdrawn ? 'insufficient' : compared.status
+    check(candidate.status === status)
     check(typeof candidate.margin?.provisional === 'boolean')
-    const margin = candidateMargin(compared.rows, {
-      request: clean.estimate.status,
-      provisional: candidate.margin.provisional,
-    })
+    const margin = withdrawn
+      ? {
+          ...candidateMargin([], {
+            request: clean.estimate.status,
+            provisional: candidate.margin.provisional,
+          }),
+          status: 'insufficient' as const,
+        }
+      : candidateMargin(compared.rows, {
+          request: clean.estimate.status,
+          provisional: candidate.margin.provisional,
+        })
     check(candidate.margin?.version === marginVersion)
     check(JSON.stringify(candidate.margin) === JSON.stringify(margin))
     return {
       id,
-      status: compared.status,
+      status,
       curves: candidate.curves,
       rows: compared.rows,
+      production: candidate.production,
       margin,
     }
   })

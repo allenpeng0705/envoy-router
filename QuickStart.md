@@ -617,10 +617,11 @@ $row.capabilityShadow.candidates | ForEach-Object {
   $_.rows | Format-Table track,point,source,capability,lower,conservativeGap,status
   $_.margin.status
   $_.margin.rows | Format-Table source,margin,headroom,status
+  $_.production.primary | Format-Table track,level,validator,samples,passes,failures
 }
 ~~~
 
-`GET /router/ladders` also includes compact `capability.curves` for each deployment. A candidate `clears` only when every measured compatible curve has a lower bound at least as high as the request point. The nested `margin` then subtracts a provisional buffer, model uncertainty, request uncertainty and drift penalty. Sparse probes, missing bounds and abstained requests stay `insufficient`. Neither result changes the route. Run `npm run test:capability` and `npm run test:margin` for offline tests. See the [M9.4 report](docs/results/m94.md) and [M9.5 report](docs/results/m95.md).
+`GET /router/ladders` also includes compact `capability.curves` for each deployment. A candidate `clears` only when every measured compatible curve has a lower bound at least as high as the request point. The nested `margin` then subtracts a provisional buffer, model uncertainty, request uncertainty and drift penalty. Sparse probes, missing bounds and abstained requests stay `insufficient`. `GET /router/ladders` also includes `production` primary and recovery samples. Verified failures can withdraw a clearing comparison. Production successes never create a lower bound. None of these results change the route. Run `npm run test:capability`, `npm run test:margin` and `npm run test:evidence` for offline tests. See the [M9.4 report](docs/results/m94.md), [M9.5 report](docs/results/m95.md) and [M9.6 report](docs/results/m96.md).
 
 ## Decision replay and grade corrections
 

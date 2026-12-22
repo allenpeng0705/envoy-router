@@ -4,6 +4,10 @@ Working contract for [adaptive routing](adaptive-scoring.md). The running ledger
 
 The [M9.2 diagnostic ladder](results/m92.md) uses `difficulty-v1` and a separate content digest. Historical decisions retain `heuristic-v1` and their original bands. A task band alone cannot certify a new request score or relabel historical outcomes.
 
+## M9.6 production evidence
+
+Each capability candidate stores `production-evidence-v1` primary and recovery samples. Successes never raise a bound. An unexpected verified primary failure withdraws a clearing comparison. Recovery stays separate.
+
 ## M9.5 margin shadow
 
 Each capability candidate also stores a `margin-v1` diagnostic. It uses the frozen comparison rows, the request status and whether the deployment identity is provisional. Headroom is recorded only for comparable curves. A `holds` margin is not a routing decision.

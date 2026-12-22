@@ -1,5 +1,6 @@
 import { requestShadow, type RequestShadow } from './request-score.ts'
 import { capabilityShadow, curves, type CapabilityShadow } from './capability.ts'
+import { productionEvidence } from './evidence.ts'
 import { registryIdentity } from './registry.ts'
 import type { ScoreBuffer } from './score-snapshot.ts'
 import { assess, scoringVersion, requirements, recoveryScore } from './scoring.ts'
@@ -120,6 +121,7 @@ export function gateway(origin: string, model: string, options?: Options) {
             provisional: m.provisional,
             screening: intelligence(m, ledger, now),
             capability: { version: 'capability-compare-v1', curves: curves(m, ledger, now) },
+            production: productionEvidence(m, ledger, now),
             report: m.fingerprint
               ? probeReport(
                   m.fingerprint,
