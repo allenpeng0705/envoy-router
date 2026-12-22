@@ -20,6 +20,44 @@ Use a 0–100 ladder per dimension. Start with extraction, classification, instr
 
 Anchor each ladder to independent, versioned task groups. Score capability as the highest supported difficulty meeting the family's reliability target on a monotone fitted success curve. Do not extrapolate past tested coverage. Record a lower confidence estimate in the same difficulty units. Keep the existing difficulty bands readable but do not fabricate fine-grained evidence from three coarse levels.
 
+### M9.2 diagnostic contract
+
+The [implementation](../src/ladder.ts) uses `difficulty-v1`. Levels 1, 2 and 3 correspond to **25, 50 and 75** on the 0–100 scale. These are ordinal reference locations chosen to leave space at both ends. No intermediate levels or endpoints are inferred. The scale does not measure equal increments in effort. The [reference bank](../src/ladder-anchors.ts) contains one separately authored example and answer or rubric per track and level. The examples define demands and stay outside evaluation. [Probe bindings](../src/ladder-bank.ts) use the authored level of each M2 fixture. The digest covers the reference groups, probe digests, mapping, targets and confidence. Change the version and review the frozen replay fixtures before changing those semantics.
+
+| Dimension | Evidence tracks | Progression from 25 through 75 |
+|---|---|---|
+| Extraction | extraction | Explicit value, distractors, ambiguity |
+| Classification | triage | Direct label, indirect intent, policy exceptions |
+| Instruction following | instruction, transform, redaction | Single operation, composition, conditional operations |
+| Summary | summary | One fact, exception, correction with uncertainty |
+| Translation | translation | Literal, register, idiom with preservation |
+| Reasoning | reasoning, math | Single relation, chained operation, interacting constraints |
+| Coding | coding | Scalar function, iteration, algorithmic invariant |
+| Debugging | code_review | Failing input, shared state, interleaving |
+| Retrieval | retrieval | Key, multiple predicates, join with revision |
+| Continuity | continuity | Latest change, scoped undo, dependent state |
+| Tool selection | tool | Named operation, argument binding, abstention |
+
+Tracks within a dimension never pool observations. A generic text or JSON request has no implied dimension. Unknown families and invalid levels return null. This dictionary describes single requirements. M9.3 must identify requirements and uncertainty independently of the candidate. Do not infer joint coverage from these scores.
+
+**Estimation.** Use a fixed sample with the same fingerprint, version, track, validator, language and context band. The existing English probes use the same input bands as the v1 snapshots. Count each source group once per level. All variants must pass. Any known failure fails its group. Otherwise a missing grade or error leaves the group unresolved. Stop fitting at the first empty or unresolved level. Keep raw counts visible above that gap. A changed fingerprint, validator or band requires its own curve.
+
+Fit nonincreasing group success rates by weighted isotonic regression, weighting each level by its resolved group count. The point estimate is the highest fitted level meeting the declared target. All dimensions initially use a provisional 95% target. Compute separate exact one-sided binomial lower success limits on **unpooled** group counts using an error budget of 0.05 divided by three. Report the highest contiguous prefix whose limits meet the target, capped at the point estimate. Without such a prefix the lower difficulty bound is null. With all successes, 79 independent groups at one level fall short and 80 suffice under this rule. This example illustrates the statistical requirement, never a startup probe budget.
+
+The 95% simultaneous coverage applies to the three levels of one fixed curve under independent representative groups within each level. It does not cover sequential peeking, model selection or all deployments jointly. The current synthetic groups cannot establish real-world calibration. The [verification report](results/m92.md) describes the gap. Only compare compatible, measured levels with a lower bound. `distance` reports the raw gap, model uncertainty and their difference. The caller must still check permissions, operating limits and joint evidence.
+
+### M9.2b adaptive evaluation
+
+[Screening](../src/intelligence.ts) and [reference tasks](../src/reference-bank.ts) use separate evidence paths. A model starts with a weak estimate per track and level. Given configured quality q (neutral 0.5 if absent), two neutral observations and one quality observation yield (1 + q) / 3. For exact recognized local model names, a frozen M9.2 group result h contributes at most one further observation, giving (1 + q + h) / 4. Even a perfect hint cannot create a confidence bound. Removing or replacing an engine discards its deployment-specific signals through fingerprint isolation. Name hints may persist across revisions as weak priors.
+
+The ledger reads at most 128 recent attempts per fingerprint within the last seven days, or one hour for provisional deployments. Use only primary value checks and independently graded bounded outcomes. Separate validators, needs, families and levels. Apply the current corrected grade once. The screening estimate is (2 × prior + passes) / (2 + samples). Repeated work can influence probe choice. It cannot enter the confidence calculation because existing production records cannot establish independent groups, language or exact context compatibility.
+
+Full evaluation retains startup and targeted baseline probes. During remaining baseline work one dispatch in four per model can draw from the separate bank. Once the baseline and existing failure variants finish, any remaining budget can serve this bank. Prioritize recent relevant failures, demand and uncertain results. A foreground request interrupts the worker. A cancelled probe contributes no grade. No demand means no additional probes. Unknown grades stay unresolved until fresh evidence is available. This extension has no cloud inference path.
+
+The [M9.2b report](results/m92b.md) records the statistical assumptions. The benchmark covers literal one-number records only. Its 80 distinct fixtures share a task construction and were authored together. Treat bounds as conditional benchmark diagnostics. Independent production validation and more diverse sources remain necessary before using them for routing.
+
+### Future margin policy
+
 For each essential dimension:
 
 ```text

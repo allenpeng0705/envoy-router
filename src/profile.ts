@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { arch, cpus, platform, totalmem } from 'node:os'
 import { bank, manifest, quickCases, type Case } from './evaluation.ts'
 import type { Ledger, Probe, Measurement } from './ledger.ts'
-import { capabilityFamily, type Deployment, type Task } from './plan.ts'
+import { reviewBand, capabilityFamily, type Deployment, type Task } from './plan.ts'
 
 const host = [platform(), arch(), cpus()[0]?.model, totalmem()]
 const hour = 3600000
@@ -160,7 +160,9 @@ export function selectNext(
     )
     const count =
       focus === 'code_review' ? 9 : candidates.every((c) => c.id.startsWith('screen-')) ? 3 : 5
-    if (candidates.length >= count && candidates.filter((c) => seen.has(c.id)).length < count)
+    // A small band can still supply useful measurements. Scheduling it does
+    // not lower the planner's evidence requirements.
+    if (candidates.filter((c) => seen.has(c.id)).length < Math.min(candidates.length, count))
       return candidates.find((c) => !seen.has(c.id))
   }
   const quick = quickCases.find((c) => !seen.has(c.id))
@@ -216,6 +218,7 @@ function evidence(
     ? (sample.filter((r) => r.outcome === 'pass').length + 1) / (sample.length + 2)
     : m.quality
   return {
+    prior,
     ...posterior(prior, verified.passes, verified.samples - verified.passes),
     early,
     production: verified.samples,
@@ -299,13 +302,13 @@ function timing(m: Deployment, ledger: Ledger, rows: Probe[], shortFamily?: stri
   }
 }
 
-export function predict(m: Deployment, task: Task, ledger: Ledger): Deployment {
+export function predict(m: Deployment, task: Task, ledger: Ledger, allowReview = true): Deployment {
   if (!m.fingerprint) return m
   const rows = fresh(m, ledger)
   const family = capabilityFamily(task)
   const bounded = task.family !== 'code_review' || task.shortAnswer
   const extra = workloadRows(m, ledger).filter((p) => versions.get(p.id)?.family === family)
-  const info = evidence(
+  let info = evidence(
     m,
     ledger,
     bounded ? [...rows, ...extra] : [],
@@ -315,6 +318,34 @@ export function predict(m: Deployment, task: Task, ledger: Ledger): Deployment {
     false,
     task.check?.key,
   )
+  const band = allowReview ? reviewBand(task) : undefined
+  let easierFailure = false
+  if (band) {
+    const since = Date.now() - (m.provisional ? hour : 7 * 24 * hour)
+    const history = ledger.reviewed(m.fingerprint, band, task.family, task.difficulty, task.need, since)
+    if (history.samples >= 20) {
+      const estimate = posterior(
+        info.benchmark ? info.quality : m.quality,
+        history.passes,
+        history.samples - history.passes,
+      )
+      info = {
+        ...info,
+        ...estimate,
+        prior: info.benchmark ? info.quality : m.quality,
+        source: 'reviewed',
+        early: false,
+        production: history.samples,
+        verifiedPasses: history.passes,
+      }
+    } else if (!info.benchmark && task.family === 'math' && task.difficulty > 1) {
+      const easier = ledger.reviewed(m.fingerprint, band, task.family, 1, 'cheap', since)
+      easierFailure =
+        easier.samples >= 20 &&
+        posterior(m.quality, easier.passes, easier.samples - easier.passes).upper < 0.5
+    }
+  }
+  const { prior, ...fit } = info
   const stats = timing(m, ledger, rows, task.shortAnswer ? family : undefined)
   const inferred = stats.rate
     ? { rate: stats.rate, queue: 0, prompt: (stats.promptMs ?? 0) / 1000, load: 0, overhead: 0 }
@@ -357,8 +388,14 @@ export function predict(m: Deployment, task: Task, ledger: Ledger): Deployment {
     ),
     operations,
     observedRate: stats.rate,
+    ...(easierFailure ? { easierFailure } : {}),
     ...(info.production || info.benchmark
-      ? { quality: info.quality, samples: info.production + info.benchmark, evidence: info }
+      ? {
+          quality: info.quality,
+          samples: info.production + info.benchmark,
+          evidence: fit,
+          fitPrior: prior,
+        }
       : {}),
   }
 }

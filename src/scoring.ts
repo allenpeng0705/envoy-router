@@ -1,7 +1,7 @@
 import type { Deployment, Task } from './plan.ts'
 
 // Pure, deterministic scorer. No permissions, transport or database access.
-export const scoringVersion = 'baseline-v3'
+export const scoringVersion = 'baseline-v4'
 export function requirements(task: Task) {
   return task.need === 'hard'
     ? { weight: 0.85, floor: 0.8 }
@@ -15,12 +15,14 @@ export function assess(m: Deployment, task: Task) {
   // Checked invalid attempts already enter the capability posterior. Other
   // invalid outputs predict delivery problems, never semantic correctness.
   const failures = ops ? (checked ? ops.outages : ops.retryable) : 0
-  const availability = ops && ops.samples >= 5 ? 1 - failures / (ops.samples + 2) : 1
-  const quality = m.quality ?? 0.5
+  const { quality, availability, effective, latency } = scoreInputs(
+    m.quality ?? 0.5,
+    m.eta ?? null,
+    ops?.samples ?? 0,
+    failures,
+  )
   const confidence = m.evidence?.lower
   const margin = confidence === undefined ? undefined : Math.max(0, quality - confidence)
-  const effective = quality * availability
-  const latency = m.eta === undefined ? 0.6 : 1 / (1 + m.eta / 5)
   return { quality, availability, effective, latency, margin, confidence }
 }
 export function subscriptionScore(value: ReturnType<typeof assess>, task: Task, capAccuracy: boolean) {
@@ -53,4 +55,15 @@ export function completionTime(first: Deployment, second: Deployment | undefined
   if (!second) return first.eta
   if (second.eta === undefined) return
   return first.eta + failure * second.eta
+}
+
+// Shared baseline arithmetic for dispatch and feature-only replay.
+export function scoreInputs(quality: number, seconds: number | null, samples: number, failures: number) {
+  const availability = samples >= 5 ? 1 - failures / (samples + 2) : 1
+  return {
+    quality,
+    availability,
+    effective: quality * availability,
+    latency: seconds === null ? 0.6 : 1 / (1 + seconds / 5),
+  }
 }

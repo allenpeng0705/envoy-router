@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {
   briefs,
   blindBriefs,
+  creativePrompt,
+  pilotFiles,
+  auditPilot,
   creativeAudit,
   codeBank,
   codeSuite,
@@ -31,6 +34,42 @@ const vote = (reviewer: string, preference: 'A' | 'B' | 'tie') => ({
   preference,
   a: [4, 4, 4, 4],
   b: [4, 4, 4, 4],
+})
+test('M8 pilot binds votes to drafts and computes compliance from the private mapping', () => {
+  const { packet, key } = blindBriefs(
+    briefs.map((c) => ({
+      group: c.id,
+      brief: creativePrompt(c),
+      local: 'invalid',
+      baseline: 'another draft',
+    })),
+  )
+  const { privateFile, ballot } = pilotFiles(packet, key)
+  const fill = (reviewer: string) => ({
+    ...ballot,
+    reviewer,
+    ratings: packet.map((p) => ({
+      group: p.group,
+      preference: 'tie' as const,
+      a: [3, 3, 3, 3],
+      b: [3, 3, 3, 3],
+    })),
+  })
+  const a = fill('alice'),
+    b = fill('bob')
+  const result = auditPilot(packet, privateFile, [a, b])
+  assert.equal(result.violations, 3)
+  assert.ok(result.blockers.includes('sample_size'))
+  for (const ballots of [
+    [a],
+    [a, a],
+    [a, { ...b, ratings: b.ratings.slice(1) }],
+    [a, { ...b, packetId: 'other' }],
+  ])
+    assert.throws(() => auditPilot(packet, privateFile, ballots))
+  assert.throws(() => auditPilot(packet, { ...privateFile, key: key.slice(1) }, [a, b]))
+  packet[0].A += ' changed'
+  assert.throws(() => auditPilot(packet, privateFile, [a, b]))
 })
 test('M8.5 line, required phrase and forbidden word checks do not certify quality', () => {
   assert.deepEqual(constraints(briefs[0], 'a\nb\nc\npaper moon'), {

@@ -1,3 +1,6 @@
+import { requestShadow, type RequestShadow } from './request-score.ts'
+import { registryIdentity } from './registry.ts'
+import type { ScoreBuffer } from './score-snapshot.ts'
 import { assess, scoringVersion, requirements, recoveryScore } from './scoring.ts'
 import type { ModelCatalog } from './catalog.ts'
 import { semanticShadow } from './semantic.ts'
@@ -12,11 +15,13 @@ export { localEndpoint, generate }
 import { randomUUID } from 'node:crypto'
 import type { Scheduler } from './scheduler.ts'
 import { slots } from './discovery.ts'
-import { profile, predict, measure } from './profile.ts'
+import { fresh, profile, predict, measure } from './profile.ts'
 import { Ledger } from './ledger.ts'
 import {
   analyze,
   capabilityFamily,
+  reviewBand,
+  eligibleModels,
   fitsContext,
   outputBudget,
   plan,
@@ -33,6 +38,7 @@ import { relay, interrupt } from './stream.ts'
 export { valid }
 
 type Options = {
+  scoreBuffer?: ScoreBuffer
   summaryRelease?: Release
   semanticShadow?: boolean
   summaryScreen?: boolean
@@ -101,12 +107,33 @@ export function gateway(origin: string, model: string, options?: Options) {
         })
       if (req.method === 'GET' && req.url === '/health')
         return reply(200, { configured: models.length > 0 })
+      if (req.method === 'GET' && req.url === '/router/ladders') {
+        // Load the audit dictionary only on demand. Never schedule new probes here.
+        const { probeReport } = await import('./ladder-bank.ts')
+        const { intelligence } = await import('./intelligence.ts')
+        const now = Date.now()
+        return reply(
+          200,
+          models.map((m) => ({
+            deploymentId: registryIdentity(m).deploymentId,
+            provisional: m.provisional,
+            screening: intelligence(m, ledger, now),
+            report: m.fingerprint
+              ? probeReport(
+                  m.fingerprint,
+                  fresh(m, ledger).filter((p) => p.updated <= Date.now()),
+                )
+              : null,
+          })),
+        )
+      }
       if (req.method === 'GET' && req.url === '/router/profiles')
         return reply(
           200,
           models
             .map((m) => options?.catalog?.apply(m) ?? m)
             .map((m) => ({
+              ...registryIdentity(m),
               protocol: m.protocol,
               account: m.account,
               catalog: m.catalog,
@@ -185,7 +212,8 @@ export function gateway(origin: string, model: string, options?: Options) {
           !!session.scope ||
           input.messages.length !== 1,
       }
-      if (!models.length) return fail(503, 'Set LOCAL_URL and LOCAL_MODEL')
+      const roster = models.slice()
+      if (!roster.length) return fail(503, 'Set LOCAL_URL and LOCAL_MODEL')
       const id = randomUUID()
       res.setHeader('x-request-id', id)
       const task = analyze(input.messages)
@@ -197,38 +225,50 @@ export function gateway(origin: string, model: string, options?: Options) {
         task.check = undefined
         task.labels = undefined
       }
+      const band =
+        !input.stream &&
+        !session.scope &&
+        !session.tools &&
+        input.messages.length === 1 &&
+        input.messages[0].role === 'user'
+          ? reviewBand(task)
+          : undefined
       const bucket = task.check?.key ?? (task.due === undefined ? null : 'due-v1')
       if (policy.requireVerified && (!bucket || input.stream || input.messages.length !== 1))
         return fail(422, 'Verification requires a supported single-turn non-streaming task')
       const start = performance.now()
-      const candidates = models
-        .filter((m) => !paused(m) && (!policy.localOnly || m.kind === 'local'))
-        .filter((m) => !session.tools || m.tools)
-        .filter(
-          (m) =>
-            m.protocol !== 'anthropic' ||
-            (!input.stream &&
-              !session.tools &&
-              input.messages.every((v, i) => v.role !== 'system' || i === 0)),
-        )
-        .map((m) => options?.catalog?.apply(m) ?? m)
-        .map((m) => ({
-          ...m,
-          maxOutput: outputBudget(
-            m.kind === 'local' && options?.localGeneration
-              ? { ...m, maxOutput: options.localGeneration.maxTokens }
-              : m,
-            task,
-          ),
-        }))
-        .filter((m) => fitsContext(m, task))
-        .map((m) => quote(m, task))
-        .filter(
-          (m) =>
-            policy.budget === undefined ||
-            (m.cost !== undefined && (m.ceiling ?? m.cost) <= policy.budget),
-        )
-        .map((model) => predict(model, task, ledger))
+      const loadCandidates = () =>
+        roster
+          .filter((m) => !paused(m) && (!policy.localOnly || m.kind === 'local'))
+          .filter((m) => !session.tools || m.tools)
+          .filter(
+            (m) =>
+              m.protocol !== 'anthropic' ||
+              (!input.stream &&
+                !session.tools &&
+                input.messages.every((v, i) => v.role !== 'system' || i === 0)),
+          )
+          .map((m) => options?.catalog?.apply(m) ?? m)
+          .map((m) => ({
+            ...m,
+            maxOutput: outputBudget(
+              m.kind === 'local' && options?.localGeneration
+                ? { ...m, maxOutput: options.localGeneration.maxTokens }
+                : m,
+              task,
+            ),
+          }))
+          .filter((m) => fitsContext(m, task))
+          .map((m) => quote(m, task))
+          .filter(
+            (m) =>
+              policy.budget === undefined ||
+              (m.cost !== undefined && (m.ceiling ?? m.cost) <= policy.budget),
+          )
+          .map((model) => predict(model, task, ledger, !!band))
+      const { value: candidates, gradeCutoff } = ledger.scores.full
+        ? ledger.profileSnapshot(loadCandidates)
+        : { value: loadCandidates(), gradeCutoff: 0 }
       const locals = candidates.filter((c) => c.kind === 'local' && c.structured)
       await Promise.all(
         locals.map(async (local) => {
@@ -248,7 +288,7 @@ export function gateway(origin: string, model: string, options?: Options) {
       const local = locals.find((m) => !m.secondary) ?? locals[0]
       let route = plan(candidates, task, policy)
       if (!route) {
-        if (!policy.localOnly && models.some(paused))
+        if (!policy.localOnly && roster.some(paused))
           return fail(429, 'Subscription temporarily rate limited')
         if (policy.deadline !== undefined && plan(candidates, task, { ...policy, deadline: undefined }))
           return fail(504, 'No route fits the deadline')
@@ -287,8 +327,8 @@ export function gateway(origin: string, model: string, options?: Options) {
         release &&
         (['local', 'cloud'] as const).some(
           (kind) =>
-            models.some((m) => m.kind === kind && !m.secondary && m.fingerprint) &&
-            !models.some(
+            roster.some((m) => m.kind === kind && !m.secondary && m.fingerprint) &&
+            !roster.some(
               (m) =>
                 m.kind === kind && m.fingerprint === (kind === 'local' ? release.local : release.remote),
             ),
@@ -303,6 +343,15 @@ export function gateway(origin: string, model: string, options?: Options) {
           activated = true
         }
       }
+      // One candidate-independent assessment, reused by every reservation attempt.
+      let shadowTask: RequestShadow | undefined
+      if (ledger.scores.enabled) {
+        try {
+          shadowTask = requestShadow(input, task, !!session.tools)
+        } catch {
+          /* Optional diagnostics never block the baseline. */
+        }
+      }
       const reserve = (route: Route) =>
         ledger.reserve(
           id,
@@ -312,6 +361,10 @@ export function gateway(origin: string, model: string, options?: Options) {
           {
             family: task.family,
             capabilityFamily: capabilityFamily(task),
+            reviewBand: band,
+            accounts: [route.first, route.second].map((m) =>
+              m?.kind === 'cloud' ? (m.account ?? 'primary') : null,
+            ),
             need: task.need,
             billing: candidates.some((m) => m.subscription) ? 'included' : 'standard',
             template: learnable ? (task.check?.key ?? 'invoice-v1') : undefined,
@@ -334,7 +387,9 @@ export function gateway(origin: string, model: string, options?: Options) {
             p95Seconds: route.p95,
             expectedDelay:
               policy.softTarget !== undefined &&
-              (route.p95 ?? route.eta ?? Infinity) > policy.softTarget,
+              (route.p95 === undefined ? (route.eta ?? Infinity) : Math.max(route.p95, route.eta ?? 0)) >
+                policy.softTarget,
+            easierFailure: route.first.easierFailure,
             operationalSamples: route.first.operations?.samples,
             outages: route.first.operations?.outages,
             cutoffSeconds: route.cutoff,
@@ -372,11 +427,32 @@ export function gateway(origin: string, model: string, options?: Options) {
           activated ? release!.id : undefined,
           group(route.first.subscription ? route.first : (route.second ?? route.first)),
           route.first.subscription && route.second?.subscription ? group(route.second) : undefined,
+          ledger.scores.enabled
+            ? () => [
+                task,
+                input.messages.length,
+                !!session.tools,
+                eligibleModels(snapshotModels, task, snapshotPolicy),
+                roster.length,
+                route.first,
+                route.second,
+                {
+                  gradeCutoff,
+                  policy: snapshotPolicy,
+                  route,
+                  baseline: version === 'baseline' && !activated,
+                },
+                shadowTask,
+              ]
+            : undefined,
         )
+      let snapshotModels = candidates
+      let snapshotPolicy = policy
       let reserved = reserve(route)
       // A two-cloud reservation may exceed a shared allowance even when the primary fits.
       if (!reserved && route.first.subscription && route.second?.subscription) {
-        route = plan(candidates, task, { ...policy, cloudRecovery: false })!
+        snapshotPolicy = { ...policy, cloudRecovery: false }
+        route = plan(candidates, task, snapshotPolicy)!
         reserved = reserve(route)
       }
       if (!reserved) {
@@ -397,12 +473,30 @@ export function gateway(origin: string, model: string, options?: Options) {
           route = plan(remainingModels, task, remainingPolicy)
           if (!route) return fail(429, 'Budget exhausted')
           semantic = shadow(route, remainingModels, remainingPolicy)
+          snapshotModels = remainingModels
+          snapshotPolicy = remainingPolicy
           if (reserve(route)) break
           const deniedModel = route.first.subscription ? route.first : route.second
           if (!deniedModel?.subscription) return fail(429, 'Budget exhausted')
           remainingModels = remainingModels.filter(
             (m) => !m.subscription || group(m) !== group(deniedModel),
           )
+        }
+      }
+      if (options?.scoreBuffer) {
+        try {
+          options.scoreBuffer.capture(
+            task,
+            input.messages.length,
+            !!session.tools,
+            eligibleModels(snapshotModels, task, snapshotPolicy),
+            roster.length,
+            route.first,
+            route.second,
+          )
+        } catch {
+          // The reservation is already committed. Shadow capture is best effort.
+          options.scoreBuffer.dropped++
         }
       }
       if (options?.summaryScreen && semantic?.slice) options.scheduler?.requestSummary()
@@ -421,6 +515,8 @@ export function gateway(origin: string, model: string, options?: Options) {
         const available = () =>
           models.some(
             (m) =>
+              m.deploymentId === target.deploymentId &&
+              m.connectionId === target.connectionId &&
               m.origin === target.origin &&
               m.model === target.model &&
               m.account === target.account &&

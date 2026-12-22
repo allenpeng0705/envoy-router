@@ -3,7 +3,7 @@ import { smoke } from './baseline.ts'
 import { startGateway } from './scenarios.ts'
 import { post } from './fake.ts'
 import { localEndpoint } from '../src/adapter.ts'
-async function exercise(url: string, model: string) {
+export async function exercise(url: string, model: string, tools = process.argv.includes('--tools')) {
   const p = await startGateway({
     LOCAL_URL: localEndpoint(url),
     LOCAL_MODEL: model,
@@ -38,7 +38,7 @@ async function exercise(url: string, model: string) {
     assert.equal(follow.status, 200)
     assert.deepEqual(JSON.parse((await follow.json()).choices[0].message.content), { due: 67 })
     console.log(model, 'stream and session follow-up verified')
-    if (process.argv.includes('--tools')) {
+    if (tools) {
       const messages = [
         { role: 'user', content: 'Use the lookup_bin tool now to find the bin number. Do not guess.' },
       ]
@@ -82,5 +82,7 @@ async function exercise(url: string, model: string) {
     await p.close()
   }
 }
-if (process.argv[2] === '--server') await exercise(process.argv[3], process.argv[4])
-else await smoke(process.argv[2], () => exercise('http://127.0.0.1:8080', 'm1-pinned'))
+if (import.meta.main) {
+  if (process.argv[2] === '--server') await exercise(process.argv[3], process.argv[4])
+  else await smoke(process.argv[2], () => exercise('http://127.0.0.1:8080', 'm1-pinned'))
+}

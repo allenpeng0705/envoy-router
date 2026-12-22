@@ -1,3 +1,4 @@
+import { binomialFailureUpper } from './binomial.ts'
 // An offline, descriptive report only. No result here can authorize dispatch.
 import { summarySuite, summaryBank } from './summary-screen.ts'
 import { classifierVersion } from './semantic.ts'
@@ -82,24 +83,7 @@ function validate(d: SummaryAudit) {
 export function failureUpper(k: number, n: number) {
   number(n, 1, 5000)
   number(k, 0, n)
-  if (k === n) return 1
-  if (k === 0) return 1 - Math.pow(0.025, 1 / n)
-  let lo = 0,
-    hi = 1
-  for (let j = 0; j < 55; j++) {
-    const p = (lo + hi) / 2
-    const logQ = Math.log1p(-p)
-    let term = n * logQ,
-      sum = term
-    for (let i = 1; i <= k; i++) {
-      term += Math.log((n - i + 1) / i) + Math.log(p) - logQ
-      const largest = Math.max(term, sum)
-      sum = largest + Math.log1p(Math.exp(Math.min(term, sum) - largest))
-    }
-    if (sum > Math.log(0.025)) lo = p
-    else hi = p
-  }
-  return hi
+  return binomialFailureUpper(k, n, 0.025)
 }
 // Sample the same source indices in both arms. A fixed seed makes CI reproducible.
 function bootstrap(d: SummaryAudit) {

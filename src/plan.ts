@@ -10,6 +10,10 @@ import { independentCheck, checks, labelOptions } from './checks.ts'
 export type Strategy = 'Economy' | 'Balanced' | 'Quality'
 export type Outcome = 'declined' | 'unknown' | 'verified' | 'invalid' | 'error' | 'timeout' | 'cancelled'
 export type Deployment = {
+  deploymentId?: string
+  connectionId?: string
+  resourceGroup?: string
+  failureDomain?: string
   kind: 'local' | 'cloud'
   origin: string
   account?: string
@@ -30,6 +34,8 @@ export type Deployment = {
     retryable: number
     p95: Record<string, number>
   }
+  easierFailure?: boolean
+  fitPrior?: number
   observedRate?: number
   queue?: number
   evidence?: {
@@ -89,8 +95,11 @@ const familyRules: [string, RegExp][] = [
     'coding',
     /\b(?:write|build|create|generate|implement)\b[^.\n]{0,64}\b(?:function|program|script|class|algorithm)\b/i,
   ],
-  ['reasoning', /\b(?:is|comes) (?:before|after)\b[^?]{0,300}\bwhich\b/i],
-  ['math', /\b(?:add|subtract|divide)\s+\d+|\b\d+\s+(?:packs|groups|boxes)\s+of\s+\d+/i],
+  [
+    'reasoning',
+    /\b(?:(?:is|comes) (?:before|after)|precedes|follows)\b[^?]{0,300}\b(?:which|who (?:is|comes|was|goes) (?:the )?(?:first|second|third|last))\b/i,
+  ],
+  ['math', /\b(?:add|subtract|divide|multiply|sum of)\s+\d+|\b\d+\s+(?:packs|groups|boxes)\s+of\s+\d+/i],
   ['redaction', /\b(?:redact|mask|anonymize)\b.{0,60}\b(?:emails?|e-mail|addresses)\b/i],
   ['triage', /\b(?:classify|route|categorize|triage)\b.{0,60}\btickets?\b/i],
   ['transform', /\b(?:convert|transform|normalize)\b.{0,60}\b(?:csv|contact|spreadsheet)\b/i],
@@ -127,7 +136,12 @@ export function analyze(messages: Message[]) {
     512,
   )
   const output = due !== undefined ? 16 : json ? 128 : 256
+  // Only count symbolic operators inside a bounded, explicitly requested expression.
+  const expression =
+    /^(?:what is|compute|evaluate|calculate)\s+([\d()+*/\s-]{3,160})[?.!](?:\s|$)/i.exec(text)?.[1]
+  const operators = expression && /\d/.test(expression) ? (expression.match(/[+*/-]/g)?.length ?? 0) : 0
   const specialized =
+    (operators ? 'math' : undefined) ??
     familyRules.find(([, pattern]) => pattern.test(text))?.[0] ??
     (messages.length > 1 &&
     /\b(?:what is the current|latest value|last correction|updated value)\b/i.test(text)
@@ -152,16 +166,24 @@ export function analyze(messages: Message[]) {
     !check &&
     /\b(?:refactor|implement|architect|prove|research)\b|step by step|重构|架构|深入研究/i.test(text)
   // Derive the operation count from the instruction, never a benchmark ID.
-  const ordering = family === 'reasoning' ? (text.match(/\b(?:before|after)\b/gi)?.length ?? 0) : 0
+  const ordering =
+    family === 'reasoning' ? (text.match(/\b(?:before|after|precedes|follows)\b/gi)?.length ?? 0) : 0
+  const steps =
+    family === 'math'
+      ? Math.max(operators, text.match(/\b(?:add|divide|multiply|subtract)\s+\d+/gi)?.length ?? 0)
+      : 0
   const compound =
     !check &&
     ((family === 'instruction' && /\b(?:join|combine)\b/i.test(text)) ||
       (family === 'coding' && /\b(?:count|filter|divisible|iterate)\b/i.test(text)) ||
       (family === 'math' && /\bconvert\b.*\d+\s+\w+\s+and\s+\d+/i.test(text)) ||
+      steps >= 2 ||
       ordering >= 2)
   const constrained =
     !check &&
-    ((family === 'instruction' && compound && /\b(?:keep|filter|remove)\b/i.test(text)) ||
+    (steps >= 3 ||
+      ordering >= 3 ||
+      (family === 'instruction' && compound && /\b(?:keep|filter|remove)\b/i.test(text)) ||
       (family === 'coding' && /\b(?:shortest|longest|optimal|concurrent)\b/i.test(text)) ||
       (family === 'math' && /\b(?:packs|groups|boxes)\b.*\b(?:remove|subtract|remain)\b/i.test(text)) ||
       (family === 'reasoning' && ordering > 0 && /\bnot (?:first|last)\b/i.test(text)) ||
@@ -223,6 +245,16 @@ export function analyze(messages: Message[]) {
 export type Task = ReturnType<typeof analyze>
 export function capabilityFamily({ family }: Task) {
   return family === 'invoice' || family === 'json' ? 'extraction' : family
+}
+// Independent downstream grades only transfer between bounded requests.
+export function reviewBand(t: Task) {
+  if (!t.shortAnswer || t.check || t.due !== undefined || t.complex || t.json || t.labels) return
+  if (
+    ['math', 'reasoning', 'retrieval', 'instruction', 'redaction', 'transform', 'triage'].includes(
+      t.family,
+    )
+  )
+    return 'bounded-v1'
 }
 export function validate(t: Task, text: string): Outcome {
   if (!text.trim()) return 'invalid'
@@ -291,8 +323,15 @@ function distinct(a: Deployment, b: Deployment) {
     (!a.fingerprint || a.fingerprint !== b.fingerprint)
   )
 }
-export function plan(models: Deployment[], task: Task, p: Policy): Route | undefined {
-  const eligible = models
+// Observed route time excludes the current queue. A fallback queue matters
+// only on paths where the fallback is attempted.
+function routeTail(first: Deployment, second?: Deployment) {
+  const tail = first.operations?.p95[second?.fingerprint ?? 'direct']
+  if (tail === undefined) return
+  return tail + (first.queue ?? 0)
+}
+export function eligibleModels(models: Deployment[], task: Task, p: Policy) {
+  return models
     .map((m) =>
       m.eta === undefined && m.timing
         ? { ...m, eta: estimate({ ...m.timing, output: task.output }) }
@@ -305,7 +344,19 @@ export function plan(models: Deployment[], task: Task, p: Policy): Route | undef
         (p.deadline === undefined || m.eta === undefined || m.eta <= p.deadline) &&
         (p.budget === undefined || (m.cost !== undefined && (m.ceiling ?? m.cost) <= p.budget)),
     )
-  const route = selectPrimary(eligible, task, p)
+}
+export function plan(models: Deployment[], task: Task, p: Policy): Route | undefined {
+  return planEligible(eligibleModels(models, task, p), task, p)
+}
+// Replay starts after admission. It cannot authorize a provider call.
+type ShadowScores = ReadonlyMap<Deployment, { effective: number; latency: number }>
+export function planEligible(
+  eligible: Deployment[],
+  task: Task,
+  p: Policy,
+  shadow?: ShadowScores,
+): Route | undefined {
+  const route = selectPrimary(eligible, task, p, shadow)
   if (
     !route ||
     route.first.kind !== 'cloud' ||
@@ -351,11 +402,18 @@ export function plan(models: Deployment[], task: Task, p: Policy): Route | undef
     second: recovery,
     cutoff: p.deadline === undefined ? undefined : p.deadline - recovery.eta!,
     eta: completionTime(route.first, recovery, failure),
-    p95: route.first.operations?.p95[recovery.fingerprint ?? 'direct'],
+    p95: routeTail(route.first, recovery),
   }
 }
-function selectPrimary(eligible: Deployment[], task: Task, p: Policy): Route | undefined {
-  const scores = new Map(eligible.map((m) => [m, assess(m, task)]))
+function selectPrimary(
+  eligible: Deployment[],
+  task: Task,
+  p: Policy,
+  shadow?: ShadowScores,
+): Route | undefined {
+  const scores = new Map(
+    eligible.map((m) => [m, shadow ? { ...assess(m, task), ...shadow.get(m) } : assess(m, task)]),
+  )
   const quality = (m: Deployment) => scores.get(m)!.effective
   const qualifying = eligible.filter((m) => quality(m) >= 0.9)
   const fastest = Math.min(...(qualifying.length ? qualifying : eligible).map((m) => m.eta ?? Infinity))
@@ -405,9 +463,8 @@ function selectPrimary(eligible: Deployment[], task: Task, p: Policy): Route | u
     for (const retry of feasible.length ? feasible : [undefined]) {
       const reserve = initial + (retry?.ceiling ?? retry?.cost ?? 0)
       const cutoff = retry ? slice(retry) : p.deadline
-      const ops = first.operations
       const failure = failureProbability(first, task)
-      const p95 = ops?.p95[retry?.fingerprint ?? 'direct']
+      const p95 = routeTail(first, retry)
       const eta = completionTime(first, retry, failure)
       const expected =
         first.cost === undefined ? Infinity : Math.round(first.cost + failure * (retry?.cost ?? 0))
@@ -470,12 +527,14 @@ function selectPrimary(eligible: Deployment[], task: Task, p: Policy): Route | u
       })
     : []
   const pool = qualified.length ? qualified : plans
+  // A measured failure signal cannot override timing, affinity or eligibility.
+  const caution = (m: Deployment) => Number(!!m.easierFailure || quality(m) < 0.5)
+  const useCaution = pool.some((r) => r.first.easierFailure || r.first.evidence?.source === 'reviewed')
   // A missing recovery estimate must never appear as a free retry.
   // Use a planning allowance only for ranking, keeping reported ETA unknown.
   const allowance = Math.max(5, ...timely.map((m) => m.eta ?? 0))
   const estimateRoute = (r: Route) =>
-    r.p95 ??
-    r.eta ??
+    (r.p95 === undefined ? r.eta : Math.max(r.p95, r.eta ?? 0)) ??
     (r.first.eta !== undefined && r.second
       ? r.first.eta + failureProbability(r.first, task) * allowance
       : Infinity)
@@ -491,6 +550,7 @@ function selectPrimary(eligible: Deployment[], task: Task, p: Policy): Route | u
       (p.affinity
         ? Number(b.first.fingerprint === p.affinity) - Number(a.first.fingerprint === p.affinity)
         : 0) ||
+      (useCaution ? caution(a.first) - caution(b.first) : 0) ||
       (smart ? score(b) - score(a) : 0) ||
       (smart ? Number(a.first.kind === 'cloud') - Number(b.first.kind === 'cloud') : 0) ||
       a.expected - b.expected ||

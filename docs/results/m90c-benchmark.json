@@ -1,0 +1,166 @@
+{
+  "node": "v26.2.0",
+  "count": 100,
+  "runs": [
+    {
+      "candidates": 1,
+      "days": 0,
+      "full": false,
+      "peakRss": 74461184,
+      "startRss": 71442432,
+      "bytes": 126976,
+      "medianMs": 2.1503999999999905,
+      "p95Ms": 2.9028000000000134
+    },
+    {
+      "candidates": 1,
+      "days": 1,
+      "full": false,
+      "peakRss": 75821056,
+      "startRss": 72298496,
+      "bytes": 196608,
+      "medianMs": 2.144900000000007,
+      "p95Ms": 2.655499999999961
+    },
+    {
+      "candidates": 1,
+      "days": 1,
+      "full": true,
+      "peakRss": 76632064,
+      "startRss": 73891840,
+      "replayMedianMs": 0.09050000000002001,
+      "replayP95Ms": 0.16180000000008476,
+      "bytes": 274432,
+      "medianMs": 2.121399999999994,
+      "p95Ms": 2.6644000000001142
+    },
+    {
+      "candidates": 2,
+      "days": 0,
+      "full": false,
+      "peakRss": 77012992,
+      "startRss": 74952704,
+      "bytes": 126976,
+      "medianMs": 2.0801000000001295,
+      "p95Ms": 2.5786000000000513
+    },
+    {
+      "candidates": 2,
+      "days": 1,
+      "full": false,
+      "peakRss": 76218368,
+      "startRss": 75010048,
+      "bytes": 217088,
+      "medianMs": 2.0599999999999454,
+      "p95Ms": 2.509999999999991
+    },
+    {
+      "candidates": 2,
+      "days": 1,
+      "full": true,
+      "peakRss": 76668928,
+      "startRss": 75100160,
+      "replayMedianMs": 0.09910000000036234,
+      "replayP95Ms": 0.2300000000000182,
+      "bytes": 339968,
+      "medianMs": 2.1798000000003412,
+      "p95Ms": 2.637499999999818
+    },
+    {
+      "candidates": 4,
+      "days": 0,
+      "full": false,
+      "peakRss": 77778944,
+      "startRss": 75616256,
+      "bytes": 126976,
+      "medianMs": 2.034599999999955,
+      "p95Ms": 2.3153000000002066
+    },
+    {
+      "candidates": 4,
+      "days": 1,
+      "full": false,
+      "peakRss": 78086144,
+      "startRss": 75919360,
+      "bytes": 274432,
+      "medianMs": 2.2385999999996784,
+      "p95Ms": 2.547299999999723
+    },
+    {
+      "candidates": 4,
+      "days": 1,
+      "full": true,
+      "peakRss": 78876672,
+      "startRss": 76361728,
+      "replayMedianMs": 0.10809999999992215,
+      "replayP95Ms": 0.1569999999992433,
+      "bytes": 339968,
+      "medianMs": 2.1787999999996828,
+      "p95Ms": 2.7443999999995867
+    },
+    {
+      "candidates": 16,
+      "days": 0,
+      "full": false,
+      "peakRss": 78233600,
+      "startRss": 76529664,
+      "bytes": 126976,
+      "medianMs": 2.1822000000001935,
+      "p95Ms": 2.628099999999904
+    },
+    {
+      "candidates": 16,
+      "days": 1,
+      "full": false,
+      "peakRss": 77312000,
+      "startRss": 76234752,
+      "bytes": 598016,
+      "medianMs": 2.3704999999999927,
+      "p95Ms": 3.008100000000013
+    },
+    {
+      "candidates": 16,
+      "days": 1,
+      "full": true,
+      "peakRss": 78585856,
+      "startRss": 76525568,
+      "replayMedianMs": 0.20749999999952706,
+      "replayP95Ms": 0.4731000000001586,
+      "bytes": 749568,
+      "medianMs": 2.4453999999996086,
+      "p95Ms": 3.007900000000518
+    },
+    {
+      "candidates": 64,
+      "days": 0,
+      "full": false,
+      "peakRss": 77811712,
+      "startRss": 76546048,
+      "bytes": 126976,
+      "medianMs": 2.1609000000007654,
+      "p95Ms": 2.9814000000005763
+    },
+    {
+      "candidates": 64,
+      "days": 1,
+      "full": false,
+      "peakRss": 78671872,
+      "startRss": 76943360,
+      "bytes": 1773568,
+      "medianMs": 2.3126000000002023,
+      "p95Ms": 2.74369999999999
+    },
+    {
+      "candidates": 64,
+      "days": 1,
+      "full": true,
+      "peakRss": 86568960,
+      "startRss": 76836864,
+      "replayMedianMs": 0.5054000000000087,
+      "replayP95Ms": 0.8732999999992899,
+      "bytes": 2236416,
+      "medianMs": 2.215900000000147,
+      "p95Ms": 2.6315999999997075
+    }
+  ]
+}

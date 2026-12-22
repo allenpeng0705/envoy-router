@@ -109,7 +109,7 @@ test('v7 migration preserves spending and prior history', () => {
     Ledger.migrate(db)
     assert.equal(db.prepare("SELECT spent FROM requests WHERE id='old'").get()?.spent, 35)
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM probes').get()?.n, 1)
-    assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 11)
+    assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 14)
   } finally {
     db.close()
   }

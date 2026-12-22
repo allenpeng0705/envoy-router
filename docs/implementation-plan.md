@@ -2,20 +2,20 @@
 
 ## Milestone assessment after M8.8
 
-**Recommendation** — Keep M8.8 as the baseline for M9.0. Start with versioned history and replay in shadow mode. Keep semantic overrides disabled.
+**[M9.3 lightweight request scoring](results/m93.md) is implemented in opt-in shadow mode.** M9.4 is next. Evidence remains insufficient for broad autonomous promotion. M1 through M8 are aligned with their current implementation roles. That meets the entry criterion for shadow development. Each milestone still has open release criteria. The [M2, M4, M5 and M6 report](results/readiness.md) records the supported scope and validation limits. Alignment does not authorize production overrides.
 
-Alignment measures how well each milestone supports autonomous routing today. **Aligned** means the intended role is implemented. **Largely aligned** means the main behavior works within a narrower scope. **Partial** means a core adaptive capability is still missing. The last column tracks validation separately.
+The [M9.0c verification](results/m90c.md) passed 290 automated tests from a clean package and all [43 scenarios](results/m90c-report.jsonl). The [foundation checks](results/foundation.md) cover earlier live recovery and invoice timing. The 2,000-request simulation finished with zero outstanding reservations. These checks cover regressions. Each row below identifies the additional evidence needed for completion.
 
-| Milestone | Alignment | Implemented today | Validation still needed |
+| Milestone | Design alignment | Verified behavior | Remaining completion criteria |
 | --- | --- | --- | --- |
-| M1 — Gateway and routing | Aligned | Recovery ranking uses observed reliability. One primary outage no longer vetoes a proven fallback. Unmeasured retry time stays unknown. | Replicate recovery performance under live provider failures. |
-| M2 — Capability evaluation | Largely aligned | The analyzer matches all 120 bank entries by family and difficulty. The three levels remain heuristic. | Test unfamiliar tasks and model changes against independently calibrated difficulty levels. Coding execution remains unsupported. |
-| M3 — Streaming, sessions and tools | Aligned | llama.cpp and Strata passed live streaming, follow-up and synthetic client tool turns. | Complete the Ollama compatibility matrix. The archive download is incomplete. |
-| M4 — Historical learning | Partial | Delivery reliability and timing adapt beyond templates. Correctness learning still depends on supported checks, and promoted policies remain narrowly scoped. | Verify learning on independent, time-separated production outcomes across deployments. |
-| M5 — Correctness and performance | Largely aligned | Scoring incorporates availability, confidence and latency. Recent slowdowns affect tail estimates. Some thresholds remain fixed. | Repeat the controlled comparisons on unseen live workloads and measure accuracy against latency. |
-| M6 — Metadata and providers | Largely aligned | Two local slots share evaluation. Multiple remote accounts support one billing mode per registry, either included or fixed-price metered. | Verify live provider contracts, account isolation and billing reconciliation. |
-| M7 — Deterministic validation | Aligned | Verified values inform learning. Format-only responses stay unlabeled. Paired local replay passed 12 of 12 held-out synthetic cases. | Validate gains over independent production baselines before promotion. |
-| M8 — Semantic evaluation | Aligned | Optional screening has a separate allowance. Normal routing requires no judge call. No production override is approved. | Require independent semantic grades before activation. Creative and code gates remain open. |
+| M1 — Gateway and routing | Aligned | In two live local runs, wrong answers, disconnects and HTTP 503 each triggered one verified recovery. HTTP 403 stopped without retry. | Confirm recovery and refusal handling during real provider failures. Both runs used injected faults. |
+| M2 — Capability evaluation | Aligned | The 120 bank entries match their declared levels. New arithmetic and ordering requests use operation counts. Requested levels with few probes now run first. | Validate the heuristic levels independently across more task families and model changes. Coding execution requires the isolated runner in M8. |
+| M3 — Streaming, sessions and tools | Aligned | llama.cpp and Strata passed streaming, session follow-up and a synthetic tool exchange. The Ollama validator now runs the same checks with `--compatibility`. | Verify the pinned Ollama archive, then pass the workload and all three compatibility checks. The download resumed and validation is pending. |
+| M4 — Historical learning | Aligned | Independent downstream grades update deployment-specific estimates across bounded requests without template or model-pair matching. Checked policy promotion retains its narrower gates. | Validate learning, changes in model quality and rollback on independently graded, time-separated production outcomes. Open-ended quality stays unknown without evidence. |
+| M5 — Correctness and performance | Aligned | Current primary queue time adjusts historical p95. The planner respects time targets before preferring a model with better graded history. The router matched Strata on 16/16 held-out arithmetic answers. | Compare accuracy and latency on varied production traffic with local-only and cloud-only baselines. |
+| M6 — Metadata and providers | Aligned | The two original local slots and the optional M9.1 registry support shared evaluation. Private accounts support included or metered registries, one mode per registry. Reconciliation detects pending requests, missing accounts and charge differences. | Verify live provider contracts, account isolation and real statements. Finish the Ollama matrix in M3. |
+| M7 — Deterministic validation | Aligned | Verified values inform learning. Format-only answers stay unlabeled. The router and Strata alone both scored 12/12 on the synthetic holdout. | Establish whether routing improves on single-model baselines using independent production cases before promotion. |
+| M8 — Semantic evaluation | Aligned | Normal routing makes no judge call. All 17 replay traces matched the baseline. Three blinded creative pairs are ready for review. | Obtain independent summary grades and review a real release artifact. Collect creative reviews across at least 200 groups and validate an isolated code runner with hidden tests. Keep overrides disabled. |
 
 The [M8.8 report](results/m88.md) records the live, simulated and replay evidence. See the [M8.6 review](alignment-review.md), [earlier milestone evidence](results/m5-m7.md) and [original review](implementation-review.md) for historical comparisons.
 
@@ -42,14 +42,19 @@ The [M8.8 report](results/m88.md) records the live, simulated and replay evidenc
 - [x] Verify streaming, session continuity and tool turns on llama.cpp and Strata. Exercise paired local history and the previous planner in [controlled comparisons](results/m88.md).
 - [ ] Finish the independent live and production checks below. Keep the semantic release gate closed.
 
-## M9 — Adaptive capability and difficulty scoring (proposed)
+## M9 — Adaptive capability and difficulty scoring (in progress)
 
 Follow the [scoring, context and recovery design](adaptive-scoring.md). Preserve M8 evidence requirements.
 
 The [pre-implementation review](m9-review.md) records current limitations, migration order and release-blocking tests. Freeze identity and evidence semantics before tuning score weights.
 
-- [ ] M9.0 Implement the [history and scorer contracts](scoring-data.md). Freeze versioned features, separate predictions from labels and test replay, retention, deletion and scorer fallback before dispatch changes.
-- [ ] M9.1–3 Extend the included-account registry, define shared difficulty ladders, bounded feature extraction and shadow request scoring. Preserve existing setup defaults.
+- [x] M9.0a Freeze the first [feature contract](scoring-data.md), separate candidate inputs from choices and outcomes, test offline rule replay and invalid scorer fallback, and compare with frozen M8 calls and charges. [Results and limits](results/m90.md).
+- [x] M9.0b Add [optional durable capture](results/m90b.md) with the schema 13 migration. Test older ledgers, retention, deletion, concurrent reservations, interrupted settlement and offline billing reconciliation.
+- [x] M9.0c Reconstruct the frozen profile and replay the baseline policy on admitted candidates. Test delayed and corrected grades, deployment replacement, explicit incomplete coverage and the [four-deployment exercise](m9-review.md#first-vertical-test). [Scope and evidence](results/m90c.md).
+- [x] M9.1 Extend the included-account registry to named connections and deployments. Preserve existing setup defaults. [Verification and limits](results/m91.md).
+- [x] M9.2 Define versioned shared difficulty ladders, bind existing probes, estimate supported levels with simultaneous lower bounds and replay independent engine runs. [Results and limits](results/m92.md).
+- [x] M9.2b Add weak benchmark priors, separate reference groups, demand-driven idle scheduling and bounded learning from checked or reviewed primary outcomes. [Scope and results](results/m92b.md).
+- [x] M9.3 Implement bounded feature extraction and shadow request scoring. Keep live dispatch and historical baseline replay unchanged. [Validation and limits](results/m93.md).
 - [ ] M9.4–6 Build deployment-specific capability estimates, adaptive margins and evidence updates for both local and cloud models.
 - [ ] M9.7 Validate provider token estimates and latency limits, validate metered account budgets under concurrency and verify all four recovery directions across live engines.
 - [ ] M9.8 Exercise upgrades, downgrades, cloud swaps, drift and compatible profile restoration.

@@ -99,6 +99,18 @@ test('M2 probe families and difficulty agree with request analysis across the ba
     assert.deepEqual([capabilityFamily(t), t.difficulty], ['math', level])
   }
 })
+test('M2 ordering questions and arithmetic paraphrases use the same difficulty scale', () => {
+  for (const [content, family, level] of [
+    ['Elm comes before Ash. Ash comes before Oak. Who is second?', 'reasoning', 2],
+    ['Max is after Lea. Who comes first?', 'reasoning', 1],
+    ['What is the sum of 18 and 27?', 'math', 1],
+    ['Multiply 27 by 5.', 'math', 1],
+    ['Write a story about a child who comes before dawn.', 'text', 1],
+  ] as const) {
+    const task = analyze([{ role: 'user', content }])
+    assert.deepEqual([task.family, task.difficulty], [family, level], content)
+  }
+})
 test('M4 recent timings can teach an unfamiliar family without inventing correctness', (t) => {
   const db = new Ledger()
   t.after(() => db.close())
@@ -132,6 +144,8 @@ test('M6 metered registry requires an explicit price and honors cumulative reser
     deploymentRegistry(JSON.stringify([row]), { ENVOY_REMOTE_B_TOKEN: 'other' }, primary, 'primary')
   for (const cost of [0, -1, undefined, 1.5]) assert.throws(() => load({ ...entry, cost }))
   const { models, connections } = load(entry)
+  const entered = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
   const calls: string[] = []
   const server = gateway('', '', {
     ledger: new Ledger(),
@@ -140,6 +154,9 @@ test('M6 metered registry requires an explicit price and honors cumulative reser
     policy: { budget: 7 },
     cloudFetch: async (url, init) => {
       calls.push(String(url) + ' ' + new Headers(init?.headers).get('authorization'))
+      assert.equal(calls.length, 1)
+      entered.resolve()
+      await release.promise
       return Response.json({ choices: [{ message: { role: 'assistant', content: 'ok' } }] })
     },
   })
@@ -148,7 +165,14 @@ test('M6 metered registry requires an explicit price and honors cumulative reser
     server.close()
     server.closeAllConnections()
   })
-  assert.equal((await post(url)).status, 200)
+  const first = post(url)
+  try {
+    await Promise.race([entered.promise, first.then(() => assert.fail('missing provider call'))])
+    assert.equal((await post(url)).status, 429)
+  } finally {
+    release.resolve()
+  }
+  assert.equal((await first).status, 200)
   assert.equal((await post(url)).status, 429)
   assert.deepEqual(calls, ['https://second.example.org/v1/chat/completions Bearer other'])
 })

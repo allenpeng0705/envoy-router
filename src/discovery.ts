@@ -8,6 +8,7 @@ export async function discoverLocal(
   requested = '',
   allowCache = false,
   onRejected?: () => void,
+  batch?: Map<string, Promise<any>>,
 ) {
   const candidates = await Promise.all(
     origins.map(async (origin) => {
@@ -20,13 +21,20 @@ export async function discoverLocal(
       const remoteName = (name: string) => /[-:]cloud$/i.test(name.trim())
       if (requested && remoteName(requested)) return reject()
       const signal = AbortSignal.timeout(1500)
-      const read = async (path: string) => {
+      const fetchPath = async (path: string) => {
         const res = await fetch(url + path, { signal, redirect: 'error' })
         if (!res.ok) {
           await res.body?.cancel()
           return
         }
         return res.json()
+      }
+      const read = (path: string) => {
+        const cached = batch?.get(url + path)
+        if (cached) return cached
+        const pending = fetchPath(path)
+        batch?.set(url + path, pending)
+        return pending
       }
       try {
         const data = (await read('/v1/models'))?.data

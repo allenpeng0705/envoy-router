@@ -1,0 +1,103 @@
+{
+  "fingerprint": "33ee5cb9fea0a6d947468587c487fe50b8cee6c770653798ede2dca6babbf7d2",
+  "provisional": true,
+  "holdoutDigest": "7bd71bdbb9ca6fcb32967d744b5aa8ce3cfb2a726d2a4ae273499d0434e32a71",
+  "grades": [
+    {
+      "id": "kiln",
+      "pass": true
+    },
+    {
+      "id": "dive",
+      "pass": true
+    },
+    {
+      "id": "pump",
+      "pass": true
+    },
+    {
+      "id": "chorus",
+      "pass": true
+    },
+    {
+      "id": "relay",
+      "pass": true
+    },
+    {
+      "id": "chess",
+      "pass": true
+    },
+    {
+      "id": "archive",
+      "pass": true
+    },
+    {
+      "id": "orchard",
+      "pass": true
+    },
+    {
+      "id": "diesel",
+      "pass": true
+    },
+    {
+      "id": "floorplan",
+      "pass": true
+    },
+    {
+      "id": "poll",
+      "pass": true
+    },
+    {
+      "id": "flight",
+      "pass": false
+    },
+    {
+      "id": "mint",
+      "pass": true
+    },
+    {
+      "id": "auction",
+      "pass": true
+    },
+    {
+      "id": "rail",
+      "pass": true
+    },
+    {
+      "id": "theft",
+      "pass": true
+    },
+    {
+      "id": "cargo",
+      "pass": false
+    },
+    {
+      "id": "rental",
+      "pass": true
+    },
+    {
+      "id": "postal",
+      "pass": false
+    },
+    {
+      "id": "concert",
+      "pass": true
+    },
+    {
+      "id": "permit",
+      "pass": false
+    },
+    {
+      "id": "delivery",
+      "pass": true
+    },
+    {
+      "id": "house",
+      "pass": true
+    },
+    {
+      "id": "audit",
+      "pass": true
+    }
+  ]
+}

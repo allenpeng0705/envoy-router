@@ -38,10 +38,14 @@ const samples = [
   { id: 'control', group: 'exact', content: 'Calculate 4 + 5. Integer only.' },
   { id: 'chat', group: 'chat', content: 'Hello' },
 ]
-export async function replaySemantic() {
+export async function replaySemantic(
+  scoreBuffer?: import('../src/score-snapshot.ts').ScoreBuffer,
+  historyDays = 0,
+  full = false,
+) {
   const results = []
   for (const s of samples) {
-    const ledger = new Ledger()
+    const ledger = new Ledger(':memory:', historyDays, full)
     const trace: string[] = []
     const reply = { text: s.id === 'control' ? '9' : 'SyntheticAnswer', units: 11 }
     const a = await provider('L', [s.fail ? 503 : reply], trace)
@@ -68,6 +72,7 @@ export async function replaySemantic() {
       },
     ].filter((m) => !s.only || m.kind === s.only)
     const server = gateway('', '', {
+      scoreBuffer,
       ledger,
       models,
       policy: { budget: 100, localOnly: s.localOnly },
@@ -78,6 +83,15 @@ export async function replaySemantic() {
       const r = await post(url, { model: 'auto', messages: [{ role: 'user', content: s.content }] })
       assert.equal(r.status, 200, s.id)
       const row = ledger.read(r.headers.get('x-request-id')!)!
+      if (historyDays) {
+        if (full) {
+          const replayed = ledger.scores.replay(row.id)
+          assert.ok(replayed?.coverage === 'full' && replayed.matched, s.id)
+        }
+        const snapshot = ledger.scores.read(row.id)
+        assert.equal(snapshot?.coverage, 'compact')
+        assert.doesNotMatch(JSON.stringify(snapshot), /PrivateMarker|SyntheticAnswer|127[.]0|synthetic/)
+      }
       assert.doesNotMatch(JSON.stringify(row), /PrivateMarker|SyntheticAnswer/)
       assert.equal(trace.length, a.calls.length + b.calls.length)
       results.push({

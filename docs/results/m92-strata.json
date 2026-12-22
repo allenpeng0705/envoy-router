@@ -1,0 +1,592 @@
+{
+  "counts": {
+    "pass": 99,
+    "fail": 6,
+    "error": 0,
+    "unsupported": 15
+  },
+  "outcomes": {
+    "extraction-1-1": "pass",
+    "instruction-1-1": "pass",
+    "reasoning-1-1": "pass",
+    "math-1-1": "pass",
+    "coding-1-1": "unsupported",
+    "extraction-1-2": "pass",
+    "instruction-1-2": "pass",
+    "reasoning-1-2": "pass",
+    "math-1-2": "pass",
+    "coding-1-2": "unsupported",
+    "extraction-1-3": "pass",
+    "instruction-1-3": "pass",
+    "reasoning-1-3": "pass",
+    "math-1-3": "pass",
+    "coding-1-3": "unsupported",
+    "extraction-1-4": "pass",
+    "instruction-1-4": "pass",
+    "reasoning-1-4": "pass",
+    "math-1-4": "pass",
+    "coding-1-4": "unsupported",
+    "extraction-1-5": "pass",
+    "instruction-1-5": "pass",
+    "reasoning-1-5": "pass",
+    "math-1-5": "pass",
+    "coding-1-5": "unsupported",
+    "extraction-2-1": "pass",
+    "instruction-2-1": "pass",
+    "reasoning-2-1": "pass",
+    "math-2-1": "pass",
+    "coding-2-1": "unsupported",
+    "extraction-2-2": "pass",
+    "instruction-2-2": "pass",
+    "reasoning-2-2": "pass",
+    "math-2-2": "pass",
+    "coding-2-2": "unsupported",
+    "extraction-2-3": "pass",
+    "instruction-2-3": "pass",
+    "reasoning-2-3": "pass",
+    "math-2-3": "pass",
+    "coding-2-3": "unsupported",
+    "extraction-2-4": "pass",
+    "instruction-2-4": "pass",
+    "reasoning-2-4": "pass",
+    "math-2-4": "pass",
+    "coding-2-4": "unsupported",
+    "extraction-2-5": "pass",
+    "instruction-2-5": "pass",
+    "reasoning-2-5": "pass",
+    "math-2-5": "pass",
+    "coding-2-5": "unsupported",
+    "extraction-3-1": "pass",
+    "instruction-3-1": "pass",
+    "reasoning-3-1": "fail",
+    "math-3-1": "pass",
+    "coding-3-1": "unsupported",
+    "extraction-3-2": "pass",
+    "instruction-3-2": "pass",
+    "reasoning-3-2": "fail",
+    "math-3-2": "pass",
+    "coding-3-2": "unsupported",
+    "extraction-3-3": "pass",
+    "instruction-3-3": "pass",
+    "reasoning-3-3": "pass",
+    "math-3-3": "pass",
+    "coding-3-3": "unsupported",
+    "extraction-3-4": "pass",
+    "instruction-3-4": "pass",
+    "reasoning-3-4": "fail",
+    "math-3-4": "pass",
+    "coding-3-4": "unsupported",
+    "extraction-3-5": "pass",
+    "instruction-3-5": "fail",
+    "reasoning-3-5": "pass",
+    "math-3-5": "pass",
+    "coding-3-5": "unsupported",
+    "review-index-0": "pass",
+    "review-index-1": "pass",
+    "review-index-2": "pass",
+    "review-index-3": "fail",
+    "review-index-4": "pass",
+    "review-index-5": "pass",
+    "review-index-6": "pass",
+    "review-index-7": "pass",
+    "review-index-8": "pass",
+    "logic-chain-0": "pass",
+    "logic-chain-1": "pass",
+    "logic-chain-2": "fail",
+    "state-chain-0": "pass",
+    "state-chain-1": "pass",
+    "state-chain-2": "pass",
+    "screen-triage-0": "pass",
+    "screen-redaction-0": "pass",
+    "screen-tool-0": "pass",
+    "screen-transform-0": "pass",
+    "screen-retrieval-0": "pass",
+    "screen-continuity-0": "pass",
+    "screen-triage-1": "pass",
+    "screen-redaction-1": "pass",
+    "screen-tool-1": "pass",
+    "screen-transform-1": "pass",
+    "screen-retrieval-1": "pass",
+    "screen-continuity-1": "pass",
+    "screen-triage-2": "pass",
+    "screen-redaction-2": "pass",
+    "screen-tool-2": "pass",
+    "screen-transform-2": "pass",
+    "screen-retrieval-2": "pass",
+    "screen-continuity-2": "pass",
+    "screen-triage-3": "pass",
+    "screen-redaction-3": "pass",
+    "screen-tool-3": "pass",
+    "screen-transform-3": "pass",
+    "screen-retrieval-3": "pass",
+    "screen-continuity-3": "pass",
+    "screen-triage-4": "pass",
+    "screen-redaction-4": "pass",
+    "screen-tool-4": "pass",
+    "screen-transform-4": "pass",
+    "screen-retrieval-4": "pass",
+    "screen-continuity-4": "pass"
+  },
+  "report": {
+    "version": "difficulty-v1",
+    "digest": "ba78809999d965767c2fab0afac493ea9719a1e2b549a63900efc0666363b5c6",
+    "curves": [
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "extraction",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "due-value-v2"
+        },
+        "dimension": "extraction",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 75,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          }
+        ],
+        "capability": 75,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "instruction",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "exact-text-v1"
+        },
+        "dimension": "instruction",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0,
+            "fitted": 0
+          }
+        ],
+        "capability": 50,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "reasoning",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "exact-text-v1"
+        },
+        "dimension": "reasoning",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 2,
+            "unresolved": 0,
+            "lowerSuccess": 0,
+            "fitted": 0
+          }
+        ],
+        "capability": 50,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "math",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "exact-integer-v1"
+        },
+        "dimension": "reasoning",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 75,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          }
+        ],
+        "capability": 75,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "code_review",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "exact-text-v1"
+        },
+        "dimension": "debugging",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 0,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0,
+            "fitted": 0
+          },
+          {
+            "point": 50,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          }
+        ],
+        "capability": null,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "continuity",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "exact-text-v1"
+        },
+        "dimension": "continuity",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          }
+        ],
+        "capability": 50,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "triage",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "exact-text-v1"
+        },
+        "dimension": "classification",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          }
+        ],
+        "capability": 25,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "redaction",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "exact-text-v1"
+        },
+        "dimension": "instruction",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          }
+        ],
+        "capability": 25,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "tool",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "json-value-v1"
+        },
+        "dimension": "tool",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          }
+        ],
+        "capability": 25,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "transform",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input0",
+          "validator": "json-value-v1"
+        },
+        "dimension": "instruction",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          }
+        ],
+        "capability": 25,
+        "lower": null
+      },
+      {
+        "scope": {
+          "version": "difficulty-v1",
+          "track": "retrieval",
+          "fingerprint": "b1f25c3a6e783f618427fad5b9edeba54a773a6b17ab1943f0c0cfa5a6233307",
+          "language": "en",
+          "contextBand": "input1",
+          "validator": "exact-integer-v1"
+        },
+        "dimension": "retrieval",
+        "target": 0.95,
+        "confidence": 0.95,
+        "curve": [
+          {
+            "point": 25,
+            "passed": 1,
+            "total": 1,
+            "unresolved": 0,
+            "lowerSuccess": 0.01666666666666672,
+            "fitted": 1
+          },
+          {
+            "point": 50,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          },
+          {
+            "point": 75,
+            "passed": 0,
+            "total": 0,
+            "unresolved": 0,
+            "lowerSuccess": null,
+            "fitted": null
+          }
+        ],
+        "capability": 25,
+        "lower": null
+      }
+    ],
+    "unsupported": [
+      "summary",
+      "translation",
+      "coding"
+    ]
+  }
+}

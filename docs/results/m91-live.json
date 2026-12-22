@@ -1,0 +1,51 @@
+{
+  "model": "inkling-2-mini-sq-20",
+  "runs": [
+    {
+      "input": [
+        "small"
+      ],
+      "primary": "small",
+      "ms": 280,
+      "outcomes": [
+        "verified"
+      ],
+      "matched": true
+    },
+    {
+      "input": [
+        "large"
+      ],
+      "primary": "large",
+      "ms": 1369,
+      "outcomes": [
+        "verified"
+      ],
+      "matched": true
+    },
+    {
+      "input": [
+        "small",
+        "large"
+      ],
+      "primary": "small",
+      "ms": 247,
+      "outcomes": [
+        "verified"
+      ],
+      "matched": true
+    },
+    {
+      "input": [
+        "large",
+        "small"
+      ],
+      "primary": "small",
+      "ms": 251,
+      "outcomes": [
+        "verified"
+      ],
+      "matched": true
+    }
+  ]
+}

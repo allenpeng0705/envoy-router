@@ -28,7 +28,7 @@ For supported two-label ticket and tool questions, leave automatic local evaluat
 
 Cold trials are automatic with an eligible local model and included subscription. For supported, independently checkable answers the router can spend up to 1.5 seconds trying local before recovery. Set `COLD_TRIAL=0` to keep ordinary ranking without this extra exploration. Inspect the request decision for `checked_cold_trial` and `cutoffSeconds`. [See the evaluation and limitations](docs/results/cold-unfamiliar.md).
 
-Defaults still allow open-ended requests. Keep the same durable ledger to reuse profiles. Back up the closed ledger before upgrading to schema 11. Restore that backup if downgrading.
+Defaults still allow open-ended requests. Keep the same durable ledger to reuse profiles. Back up the closed ledger before upgrading to schema 14. Restore that backup if downgrading.
 
 - Set `SOFT_TARGET=5` for a five-second preference. `DEADLINE` sets the hard request time limit in seconds.
 - Set `REQUIRE_VERIFIED=1` to accept only supported single-user, non-streaming requests without tools. Unsupported tasks return HTTP 422 before inference. Try `Calculate 23 + 17. Integer only.` or `Return JSON with the single numeric key due. Amount due: $23.50`.
@@ -47,7 +47,7 @@ For private HTTPS connections use the authorized billing and client-token settin
 
 ## Getting started
 
-Run commands from the repository root. The gateway routes chat through up to two local model slots and optional remote deployments. Paid OpenAI access is disabled by default. The TypeScript service runs on Node.js 24.12+ with npm. Python 3 is optional for the example client. No Python packages or cloud credentials are needed.
+Run commands from the repository root. The default setup supports two local slots and optional remote deployments. The optional deployment registry supports up to 64 deployments. Paid OpenAI access is disabled by default. The TypeScript service runs on Node.js 24.12+ with npm. Python 3 is optional for the example client. No Python packages or cloud credentials are needed.
 
 ## One local model and one cloud subscription
 
@@ -72,6 +72,42 @@ Invoke-RestMethod http://127.0.0.1:8787/v1/chat/completions -Headers $headers -C
 
 Subscription mode requires no spending cap. Set REMOTE_DAILY_CALLS if you want an explicit request limit. LOCAL_ONLY=1 or local_only on a request keeps inference local. Use the metered configuration below for pay-as-you-go services. See [live results and routing defaults](docs/results/representative.md).
 
+## Deployment registry
+
+Use this option to select specific models on one or more engines. In a fresh shell with no legacy endpoint settings, save the following as `models.json`. Replace `my-model` with the exact ID returned by your engine at `/v1/models`. Add a deployment for each additional model on that connection.
+
+~~~json
+{
+  "version": 1,
+  "connections": [
+    {"id": "engine", "kind": "local", "url": "http://127.0.0.1:8080"}
+  ],
+  "deployments": [
+    {"id": "desktop", "connection": "engine", "model": "my-model"}
+  ]
+}
+~~~
+
+~~~powershell
+$env:DEPLOYMENT_REGISTRY = (Resolve-Path ./models.json).Path
+npm start
+~~~
+
+Check `GET http://127.0.0.1:8787/router/profiles` and send chat requests to `auto`. Restart after editing the file. The router refreshes local availability every 30 seconds. Missing models are excluded. The file replaces automatic endpoint selection and cannot be combined with `LOCAL_URL`, `SECONDARY_URL`, `REMOTE_URL`, `REMOTE_REGISTRY` or direct OpenAI mode.
+
+- Use UTF-8 JSON up to 64 KiB with 1–64 connections and 1–64 deployments. IDs start with a letter or digit and allow letters, digits, hyphens and underscores up to 48 characters. Use unique stable IDs in each list. Duplicate targets are rejected. File order does not set priority.
+- Local connections use HTTP on 127.0.0.1. Optional connection fields `resourceGroup` and `failureDomain` label shared hardware and outages. They do not enforce concurrency or failover rules.
+- Optional deployment fields include `revision`, `context` and `maxOutput` in tokens, `eta` in seconds, `quality` from 0 to 1 and boolean `tools`. Update the revision when replacing weights behind a stable name. The smaller of advertised and configured context limits applies.
+- Trusted local deployments share one idle evaluation worker and one `EVAL_LIMIT` budget. Use `LOCAL_EVAL=full` to opt other known local engines into evaluation or `LOCAL_EVAL=off` to disable probes.
+
+### Add an included subscription
+
+Add a connection such as `{"id":"hosted","kind":"cloud","url":"https://provider.example/v1","account":"TEAM","quotaGroup":"included"}` and a deployment such as `{"id":"assistant","connection":"hosted","model":"your-model"}`. Use only endpoints covered by your subscription. A cloud-only list also works.
+
+Set `ALLOW_PRIVATE_HTTPS=1`, `REMOTE_BILLING=subscription` and a persistent `LEDGER_PATH`. Supply distinct secrets through the environment for `ENVOY_CLIENT_TOKEN` and `ENVOY_REMOTE_TEAM_TOKEN`. Send the client token as a bearer token to the gateway. Keep credentials out of the registry. Each cloud connection needs a unique account name (uppercase letters, digits and underscores, starting with a letter) and its own token.
+
+Use the same lowercase `quotaGroup` for accounts sharing an allowance. The group shares cooldowns and the optional `REMOTE_DAILY_CALLS` limit. Set `CLOUD_RECOVERY=1` for cloud-to-cloud recovery. To run locally without cloud credentials, set `LOCAL_ONLY=1` with at least one local deployment. For metered accounts use the separate `REMOTE_REGISTRY` setup.
+
 ## Compare real endpoints
 
 Run each command with the corresponding local server running. Omit the model ID only when exactly one model is listed. These commands send 24 synthetic tasks directly to a single endpoint without fallback.
@@ -84,7 +120,7 @@ npm run validate -- ollama http://127.0.0.1:11434 MODEL_ID
 
 To use the results for local routing, set LEDGER_PATH to the same persistent database as the gateway and append --record to a local command. Keep the same URL, context and revision. Results appear under workload in GET /router/profiles and contribute to matching capability scores. A provisional fingerprint expires after one hour. The standard reference suite and production counts stay separate.
 
-For a standalone Windows x64 Ollama CPU test, npm run validate:ollama downloads the pinned archive and Qwen GGUF into the development cache if needed. Allow several GB for extraction. Results are written to dist/workload-ollama.json.
+For a standalone Windows x64 Ollama CPU test, npm run validate:ollama downloads the pinned archive and Qwen GGUF into the development cache if needed. Allow several GB for extraction. Results are written to dist/workload-ollama.json. Run `npm run validate:ollama -- --compatibility` to also check streaming, session follow-up and a synthetic client tool exchange before shutdown. Check the exit status and console output for those additional checks.
 
 ### Additional included accounts
 
@@ -180,6 +216,43 @@ Run the same client again. The router replaces auto with LOCAL_MODEL and sends t
 - 400 means the client request is invalid. Send JSON with model auto and messages. Browser-origin requests and unsupported options are rejected.
 - 503 means no eligible route. Check configuration, prices and context limits.
 - 502 means generation or validation failed. 504 means a deadline was infeasible or timed out. The default attempt timeout is 180 seconds without a longer configured ETA.
+
+## Inspect difficulty and capability
+
+With the gateway running, request `GET /router/ladders`. Supply the same client bearer token as for `/router/profiles` if authentication is enabled. The endpoint reads the current deployment fingerprints and fresh probe results. It makes no model calls and writes no grades.
+
+~~~powershell
+$headers = @{}
+if ($env:ENVOY_CLIENT_TOKEN) {
+  $headers.Authorization = "Bearer $env:ENVOY_CLIENT_TOKEN"
+}
+$rows = Invoke-RestMethod http://127.0.0.1:8787/router/ladders -Headers $headers
+foreach ($row in $rows) {
+  $row.deploymentId
+  $row.report.curves | Select-Object @{Name='Track';Expression={$_.scope.track}}, capability, lower
+}
+~~~
+
+A blank report indicates missing deployment identity. Each curve shows its task track, reliability target, confidence level, supported difficulty estimate (`capability`) and lower confidence limit in difficulty points (`lower`). A blank lower limit means the router lacks evidence for a confident comparison. For example, 50 with no lower limit means the model reached the middle reference level in this sample. It says nothing about a 50% success rate. The `unsupported` list identifies tracks without automatic grades. No routing settings change.
+
+Use `npm run --silent ladder` to print the reference tasks, version, digest and probe bindings offline. Run `npm run test:ladder` for regression tests, including replay of saved grades. To deliberately run 105 synthetic probes on an already running local engine, use `npm run --silent test:ladder-live -- http://127.0.0.1:8080 my-model`. Replace the model ID with its exact local name. This standalone test leaves the gateway ledger untouched. See the [validation report](docs/results/m92.md).
+
+### Inspect adaptive evaluation
+
+The same response includes `screening`. Its `seeds` list gives the starting estimate and source by track in ascending level order. Its `history` list shows updated estimates from recent checked primary attempts and trusted downstream grades. Both are screening signals. Only the separate `screening.curves` list describes measured performance on the new reference bank. It stays separate from the original `report.curves`.
+
+~~~powershell
+foreach ($row in $rows) {
+  $row.deploymentId
+  $row.screening.history | Format-Table track,level,validator,need,samples,passes,screening
+  $row.screening.curves | Where-Object { $_.scope.track -eq 'extraction' } |
+    Select-Object capability,lower -ExpandProperty curve
+}
+~~~
+
+With full local evaluation enabled, demand and errors guide idle probes within `EVAL_LIMIT`. The existing startup checks retain priority. No cloud model is probed. Use `LOCAL_EVAL=quick` to skip the additional bank or `LOCAL_EVAL=off` to disable evaluation. A small budget or short-lived provisional fingerprint can leave the bank incomplete. Missing evidence stays unknown.
+
+Run `npm run test:intelligence` for offline tests. To intentionally measure the short single-number extraction benchmark, run `npm run --silent test:reference-live -- http://127.0.0.1:8080 my-model` with a running local model. This makes 80 local requests in a standalone process. It does not seed the gateway cache. [See the measured limits](docs/results/m92b.md).
 
 ## Development
 
@@ -458,3 +531,103 @@ npm.cmd run compare:report -- dist/routing-inkling-2-mini-sq-20-live.json dist/r
 ```
 
 Keep the same model and server for both runs. The second run reuses the first run's baselines. Archive the JSON before repeating a run with the same model ID. File names replace colons in IDs with hyphens.
+
+## Test recovery and latency with two local engines
+
+Install the small pinned llama.cpp test runtime and leave port 8080 free. Start a separate OpenAI-compatible local engine on loopback. Replace the cache path, origin and model ID below with your local values. The example uses PowerShell.
+
+```powershell
+npm run setup:local -- --action install --cpu --small
+npm run --silent test:foundation-live -- "$env:LOCALAPPDATA/envoy-router-dev" http://127.0.0.1:18884 inkling-2-mini-sq-20
+```
+
+The test starts and stops the pinned CPU engine. It injects four failures or refusals, measures 60 invoice requests per engine and generates three blinded creative pairs. The second server stays running. No cloud credential is needed. See the [validation report](docs/results/foundation.md) for timing units and the offline review procedure.
+
+## Independent outcomes and billing
+
+Back up the closed ledger before the first start with schema 14. For a downgrade, restore the pre-upgrade backup. The history commands use an existing upgraded database. Substitute your actual ledger path and request ID.
+
+```sh
+npm run --silent history -- grade history.db REQUEST_ID pass
+npm run --silent history -- billing history.db
+npm run --silent history -- billing history.db invoice.json
+```
+
+When an independent downstream check knows whether a short answer was correct, it can call `ledger.grade(requestId, correct)` from trusted application code or invoke the grade command with `pass` or `fail`. Obtain the ID from the response header `x-request-id`. The grade applies once to a supported single-turn primary answer after settlement. Never treat delivery alone as a pass. No HTTP grading endpoint is exposed. With no grades, the router continues using its probes, deterministic checks and timing history.
+
+For billing, supply an array of whole-ledger totals for settled cloud attempts, for example `[{"account":"primary","calls":2,"microdollars":14}]`. Additional accounts use their registry names. Keep each account name stable across the comparison period. The report counts failed attempts too. Compare against matching provider records for the same period and units. A nonzero exit signals differences, pending requests or invalid input. Older unattributed cloud records require separate reconciliation. The command never changes charges or contacts providers.
+
+See the [evaluation and billing report](docs/results/readiness.md) for eligibility, evidence limits and reproducible comparisons.
+
+## Optional score history
+
+New score snapshots are **off by default**. The first gateway start upgrades the existing ledger to schema 14 even when capture is off. Back up the closed database before upgrading. Use the original backup to downgrade.
+
+Set `SCORE_HISTORY_DAYS` to an integer from 1 to 365 to keep compact candidate scores. Use `LEDGER_PATH` to select the database. In PowerShell, the following example enables seven days of retention for your existing gateway configuration.
+
+```powershell
+$env:SCORE_HISTORY_DAYS = '7'
+npm start
+```
+
+Use the actual ledger path and the `x-request-id` response header to replay the two recorded baseline score components locally. This requires no model call.
+
+```sh
+npm run --silent history -- score history.db REQUEST_ID
+```
+
+The output identifies the selected primary and planned recovery by snapshot-local IDs. A compact record supplies scores for each candidate. Legacy, dropped and erased records report coverage only. This command does not infer correctness or rerun the full routing policy.
+
+Unset both `SCORE_HISTORY_DAYS` and `SCORE_HISTORY_MODE` and restart to stop new capture. Each existing snapshot retains its original expiry. To erase **all retained scoring vectors and deployment bindings** from the specified ledger, run the following explicit command.
+
+```sh
+npm run --silent history -- purge-scores history.db
+```
+
+The command preserves billing, request IDs, grades, existing routing history and expiry markers. It does not disable future collection. Erasure is logical. Backup files, database journals and previously copied outputs may still contain earlier data. See [the evaluation report](docs/results/m90b.md) for measurements and limits.
+
+## Inspect request difficulty
+
+Enable [optional score history](#optional-score-history) and restart. Send a normal chat request and take its ID from the `x-request-id` response header. Use the database configured in `LEDGER_PATH`.
+
+~~~powershell
+$row = npm run --silent history -- score history.db REQUEST_ID | ConvertFrom-Json
+$row.requestShadow.estimate
+$row.requestShadow.estimate.required | Format-Table track,dimension,level,point
+$row.requestShadow.features
+~~~
+
+Both compact and full history include this assessment. With history disabled, the gateway skips it. Older snapshots can lack the field. A null field means the stored assessment failed validation. The CLI validates the saved assessment against the versioned features without contacting a model. The normal score retention, deletion and expiry controls apply.
+
+- `checked-pattern` indicates a recognized deterministic check. The answer still needs verification.
+- `heuristic` indicates a tentative rule-based estimate. A point value of 50 denotes the middle difficulty band.
+- `abstain` indicates insufficient support. Check `reasons` even when some requirements were identified. For example, a combined summary and translation needs evidence that a model can handle both together.
+
+No assessment changes the route. Run `npm run test:request-score` for offline tests or `npm run test:request-benchmark` to measure the local cost. The optional `npm run --silent test:request-live -- http://127.0.0.1:8080 my-model` makes 24 synthetic requests to the named local engine. It leaves the gateway ledger unchanged.
+
+## Decision replay and grade corrections
+
+For new baseline decisions, enable full capture before starting the gateway. The example uses PowerShell. Full mode requires a positive retention period. The default mode with retention enabled is compact.
+
+```powershell
+$env:SCORE_HISTORY_DAYS = '7'
+$env:SCORE_HISTORY_MODE = 'full'
+npm start
+```
+
+Replay an existing decision using the actual ledger path and request ID. The replay command opens the ledger read-only and makes no inference call.
+
+```sh
+npm run --silent history -- replay history.db REQUEST_ID
+```
+
+A full result compares the reconstructed route with the recorded route. Check `matched`, the selected candidate IDs, timing, strategy and reservation. The candidate set is frozen after admission. Replay cannot reconstruct past network state or determine whether another model would have answered correctly. Compact snapshots and overrides without baseline inputs report partial coverage. See the [M9.0c report](docs/results/m90c.md).
+
+To correct an existing independent grade, first read the current revision. Substitute the returned revision number for REVISION and use `pass` or `fail` for the corrected result.
+
+```sh
+npm run --silent history -- revision history.db REQUEST_ID
+npm run --silent history -- correct history.db REQUEST_ID REVISION fail
+```
+
+Corrections can affect future routing. The original decision snapshot stays frozen. The command rejects stale changes and accepts an immediate retry of the same correction without adding another grade. Grade revisions follow the existing grade retention rules. Purging scoring snapshots leaves them intact. Forgetting the associated deployment removes the grades and their revisions.

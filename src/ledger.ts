@@ -1,3 +1,4 @@
+import { ScoreHistory, type ScoreCapture } from './score-history.ts'
 import { Learning } from './learning.ts'
 import { DatabaseSync } from 'node:sqlite'
 import type { Strategy, Outcome } from './plan.ts'
@@ -25,8 +26,12 @@ export type Probe = Measurement & {
 }
 export class Ledger {
   readonly learning: Learning
+  readonly scores: ScoreHistory
   private db: DatabaseSync
-  constructor(path = ':memory:') {
+  constructor(path = ':memory:', scoreHistoryDays = 0, fullReplay = false) {
+    if (!Number.isInteger(scoreHistoryDays) || scoreHistoryDays < 0 || scoreHistoryDays > 365)
+      throw Error('SCORE_HISTORY_DAYS must be 0 through 365')
+    if (fullReplay && !scoreHistoryDays) throw Error('Full replay requires positive SCORE_HISTORY_DAYS')
     this.db = new DatabaseSync(path)
     try {
       this.db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000')
@@ -35,6 +40,7 @@ export class Ledger {
       if (path !== ':memory:') this.db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL')
       Ledger.migrate(this.db)
       this.learning = new Learning(this.db)
+      this.scores = new ScoreHistory(this.db, scoreHistoryDays, fullReplay)
     } catch (e) {
       this.db.close()
       throw e
@@ -70,7 +76,10 @@ export class Ledger {
         version !== 8 &&
         version !== 9 &&
         version !== 10 &&
-        version !== 11
+        version !== 11 &&
+        version !== 12 &&
+        version !== 13 &&
+        version !== 14
       )
         throw Error('Unsupported ledger version')
       if (version === 0 || version === 1)
@@ -158,6 +167,37 @@ export class Ledger {
         DROP INDEX IF EXISTS active_summary;
         CREATE UNIQUE INDEX active_summary ON summary_releases(local,remote,slice) WHERE reason IS NULL;
         PRAGMA user_version=11;`)
+      if (Number(version) < 12)
+        db.exec(`
+        CREATE TABLE IF NOT EXISTS grades(
+          id TEXT PRIMARY KEY REFERENCES requests(id), correct INTEGER NOT NULL CHECK(correct IN (0,1))
+        ) STRICT;
+        PRAGMA user_version=12;`)
+      if (Number(version) < 13)
+        db.exec(`
+        CREATE TABLE IF NOT EXISTS score_history(
+          seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT NOT NULL UNIQUE REFERENCES requests(id),
+          captured INTEGER NOT NULL,expires INTEGER NOT NULL,payload TEXT,bindings TEXT,
+          CHECK((payload IS NULL)=(bindings IS NULL))
+        ) STRICT;
+        CREATE INDEX IF NOT EXISTS score_expiry ON score_history(expires) WHERE payload IS NOT NULL;
+        PRAGMA user_version=13;`)
+      if (Number(version) < 14)
+        db.exec(`
+        CREATE TABLE IF NOT EXISTS grade_events(
+         seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT NOT NULL REFERENCES grades(id) ON DELETE CASCADE,
+         correct INTEGER NOT NULL CHECK(correct IN (0,1)), available INTEGER
+        ) STRICT;
+        CREATE INDEX IF NOT EXISTS grade_events_latest ON grade_events(id,seq DESC);
+        INSERT INTO grade_events(id,correct) SELECT id,correct FROM grades g
+         WHERE NOT EXISTS(SELECT 1 FROM grade_events e WHERE e.id=g.id);
+        CREATE TRIGGER IF NOT EXISTS grade_added AFTER INSERT ON grades BEGIN
+         INSERT INTO grade_events(id,correct,available) VALUES(NEW.id,NEW.correct,CAST(unixepoch('subsec')*1000 AS INTEGER));
+        END;
+        CREATE TRIGGER IF NOT EXISTS grade_changed AFTER UPDATE OF correct ON grades WHEN NEW.correct<>OLD.correct BEGIN
+         INSERT INTO grade_events(id,correct,available) VALUES(NEW.id,NEW.correct,CAST(unixepoch('subsec')*1000 AS INTEGER));
+        END;
+        PRAGMA user_version=14;`)
       db.exec('COMMIT')
     } catch (error) {
       db.exec('ROLLBACK')
@@ -229,6 +269,107 @@ export class Ledger {
       .run(scope, digest, n, affinity, Number(restricted), previous)
     if (!row.changes) throw Error('Stale session')
   }
+  // Trusted downstream outcomes only. Never accept a grade over the gateway.
+  grade(id: string, correct: boolean) {
+    if (typeof correct !== 'boolean' || !id) throw Error('Expected a request ID and boolean grade')
+    const added = this.db
+      .prepare(
+        `INSERT OR IGNORE INTO grades(id,correct)
+     SELECT r.id,? FROM requests r JOIN attempts a ON a.id=r.id
+     WHERE r.id=? AND r.state='ok' AND a.ordinal=1 AND a.outcome='unknown'
+     AND a.bucket IS NULL AND a.fingerprint IS NOT NULL
+     AND json_extract(r.decision,'$.reviewBand')='bounded-v1'
+     AND NOT EXISTS(SELECT 1 FROM attempts b WHERE b.id=r.id AND b.ordinal=2)`,
+      )
+      .run(Number(correct), id)
+    if (!added.changes) throw Error('Ineligible or already graded request')
+  }
+  gradeCutoff() {
+    return Number(
+      this.db.prepare("SELECT seq FROM sqlite_sequence WHERE name='grade_events'").get()?.seq ?? 0,
+    )
+  }
+  gradeRevision(id: string) {
+    return Number(
+      this.db.prepare('SELECT max(seq) AS seq FROM grade_events WHERE id=?').get(id)?.seq ?? 0,
+    )
+  }
+  // Compare and swap. A retry of the same update cannot reverse a newer grade.
+  correctGrade(id: string, expected: number, correct: boolean) {
+    if (!Number.isSafeInteger(expected) || expected < 1 || typeof correct !== 'boolean')
+      throw Error('Invalid grade revision')
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      const [latest, previous] = this.db
+        .prepare('SELECT seq,correct FROM grade_events WHERE id=? ORDER BY seq DESC LIMIT 2')
+        .all(id)
+      if (
+        !latest ||
+        (latest.seq !== expected && (previous?.seq !== expected || latest.correct !== Number(correct)))
+      )
+        throw Error('Unknown or stale grade revision')
+      if (latest.correct !== Number(correct))
+        this.db.prepare('UPDATE grades SET correct=? WHERE id=?').run(Number(correct), id)
+      const seq = this.gradeRevision(id)
+      this.db.exec('COMMIT')
+      return seq
+    } catch (e) {
+      this.db.exec('ROLLBACK')
+      throw e
+    }
+  }
+  // Freeze all synchronous profile reads before any asynchronous queue polling.
+  profileSnapshot<T>(read: () => T) {
+    this.db.exec('BEGIN')
+    try {
+      const gradeCutoff = this.gradeCutoff()
+      const value = read()
+      this.db.exec('COMMIT')
+      return { gradeCutoff, value }
+    } catch (e) {
+      this.db.exec('ROLLBACK')
+      throw e
+    }
+  }
+  reviewed(
+    fp: string,
+    band: string,
+    family: string,
+    level: number,
+    need: string,
+    since: number,
+    cutoff?: number,
+  ) {
+    if (cutoff !== undefined && (!Number.isSafeInteger(cutoff) || cutoff < 0))
+      throw Error('Invalid cutoff')
+    const rows = this.db
+      .prepare(
+        `SELECT g.correct FROM attempts a JOIN ${cutoff === undefined ? 'grades g ON g.id=a.id' : 'grade_events g ON g.seq=(SELECT max(seq) FROM grade_events e WHERE e.id=a.id AND e.seq<=?)'}
+     JOIN requests r ON r.id=a.id WHERE a.ordinal=1 AND a.fingerprint=? AND a.recorded>=?
+     AND json_extract(r.decision,'$.reviewBand')=? AND json_extract(r.decision,'$.family')=?
+     AND json_extract(r.decision,'$.difficulty')=? AND json_extract(r.decision,'$.need')=?
+     ORDER BY a.recorded DESC,a.rowid DESC LIMIT 100`,
+      )
+      .all(...(cutoff === undefined ? [] : [cutoff]), fp, since, band, family, level, need)
+    return { samples: rows.length, passes: rows.filter((r) => r.correct === 1).length }
+  }
+  billing() {
+    return Ledger.billing(this.db)
+  }
+  static billing(db: DatabaseSync) {
+    return db
+      .prepare(
+        `SELECT coalesce(json_extract(r.decision,'$.accounts['||(a.ordinal-1)||']'),'unattributed') AS account,
+      count(*) AS calls,sum(a.charge) AS microdollars FROM attempts a JOIN requests r ON a.id=r.id
+      WHERE a.kind='cloud' AND r.state!='running' GROUP BY account ORDER BY account`,
+      )
+      .all()
+      .map((row) => ({
+        account: String(row.account),
+        calls: Number(row.calls),
+        microdollars: Number(row.microdollars),
+      }))
+  }
   remaining(limit: number) {
     const row = this.db
       .prepare('SELECT coalesce(sum(coalesce(spent,reserved)),0) AS used FROM requests')
@@ -245,6 +386,7 @@ export class Ledger {
     summaryId?: string,
     subscriptionGroup = 'default',
     secondSubscriptionGroup?: string,
+    capture?: ScoreCapture,
   ) {
     if (!Number.isSafeInteger(amount) || amount < 0) throw Error('Invalid reservation')
     const day = subscriptionLimit === undefined ? null : new Date().toISOString().slice(0, 10)
@@ -255,9 +397,11 @@ export class Ledger {
             { g: subscriptionGroup, n: 1 },
             { g: secondSubscriptionGroup, n: 2 },
           ]
-    const result = this.db
-      .prepare(
-        `INSERT INTO requests(id,strategy,reserved,decision)
+    const active = this.scores.enabled && capture
+    const book = () =>
+      this.db
+        .prepare(
+          `INSERT INTO requests(id,strategy,reserved,decision)
       SELECT ?,?,?,? WHERE (?=0 OR ? IS NULL OR
       (SELECT coalesce(sum(coalesce(spent,reserved)),0) FROM requests)<=? - ?)
       AND (? IS NULL OR NOT EXISTS (
@@ -273,29 +417,30 @@ export class Ledger {
         ) GROUP BY quota HAVING count(*)>? AND quota IN (SELECT json_extract(value,'$.g') FROM json_each(?))
       ))
       AND (? IS NULL OR EXISTS(SELECT 1 FROM summary_releases WHERE id=? AND reason IS NULL AND expires>?))`,
-      )
-      .run(
-        id,
-        strategy,
-        amount,
-        JSON.stringify({
-          ...decision,
-          ...(day ? { subscriptionDay: day, subscriptionGroup, subscriptionSlots: slots } : {}),
-        }),
-        amount,
-        limit ?? null,
-        limit ?? null,
-        amount,
-        day,
-        JSON.stringify(slots),
-        day,
-        subscriptionLimit ?? null,
-        JSON.stringify(slots),
-        summaryId ?? null,
-        summaryId ?? null,
-        Date.now(),
-      )
-    return result.changes === 1
+        )
+        .run(
+          id,
+          strategy,
+          amount,
+          JSON.stringify({
+            ...decision,
+            ...(active ? { scoreCapture: true } : {}),
+            ...(day ? { subscriptionDay: day, subscriptionGroup, subscriptionSlots: slots } : {}),
+          }),
+          amount,
+          limit ?? null,
+          limit ?? null,
+          amount,
+          day,
+          JSON.stringify(slots),
+          day,
+          subscriptionLimit ?? null,
+          JSON.stringify(slots),
+          summaryId ?? null,
+          summaryId ?? null,
+          Date.now(),
+        ).changes === 1
+    return active ? this.scores.reserve(id, book, active) : book()
   }
   record(
     id: string,
@@ -336,7 +481,11 @@ export class Ledger {
     this.db.exec('BEGIN IMMEDIATE')
     try {
       const changed = this.finish(id, spent, state)
-      if (changed) this.learning.observe(version, outcome)
+      if (changed) {
+        // A recovery settles the request, but the promoted policy chose the primary.
+        const primary = this.db.prepare('SELECT outcome FROM attempts WHERE id=? AND ordinal=1').get(id)
+        this.learning.observe(version, (primary?.outcome as Outcome | undefined) ?? outcome)
+      }
       this.db.exec('COMMIT')
       return changed
     } catch (e) {
@@ -503,6 +652,30 @@ export class Ledger {
       failures: rows.filter((r) => ['invalid', 'error', 'timeout'].includes(String(r.outcome))).length,
     }
   }
+  // Bound the scan before joining decisions and the latest trusted downstream grades.
+  ladderHistory(fp: string, since: number, now: number) {
+    return this.db
+      .prepare(
+        `
+      WITH recent AS MATERIALIZED (
+        SELECT id,ordinal,bucket,outcome FROM attempts
+        WHERE fingerprint=? AND recorded BETWEEN ? AND ?
+        ORDER BY recorded DESC,rowid DESC LIMIT 128
+      )
+      SELECT a.bucket,a.outcome,g.correct,
+        json_extract(r.decision,'$.family') AS family,
+        json_extract(r.decision,'$.difficulty') AS level,
+        json_extract(r.decision,'$.reviewBand') AS band,
+        json_extract(r.decision,'$.need') AS need
+      FROM recent a JOIN requests r ON r.id=a.id LEFT JOIN grades g ON g.id=a.id
+      WHERE a.ordinal=1 AND r.state IN ('ok','failed') AND
+        ((a.bucket IS NOT NULL AND a.outcome IN ('verified','invalid')) OR
+        (a.bucket IS NULL AND a.outcome='unknown' AND g.correct IS NOT NULL))
+      ORDER BY family,level,need,a.bucket
+      `,
+      )
+      .all(fp, since, now)
+  }
   evidence(fp: string, bucket: string, since = 0, level?: number, ordinal: 1 | 2 = 1) {
     const row = this.db
       .prepare(
@@ -522,6 +695,7 @@ export class Ledger {
           "DELETE FROM policies WHERE json_extract(parameters,'$.local')=? OR json_extract(parameters,'$.remote')=?",
         )
         .run(fp, fp)
+      this.scores.erase(fp)
       this.db.prepare('DELETE FROM deployment_keys WHERE fingerprint=?').run(fp)
       this.db
         .prepare(
@@ -534,6 +708,9 @@ export class Ledger {
         .prepare(
           "UPDATE attempts SET measurement=NULL WHERE json_extract(measurement,'$.plannedFallback')=?",
         )
+        .run(fp)
+      this.db
+        .prepare('DELETE FROM grades WHERE id IN (SELECT id FROM attempts WHERE fingerprint=?)')
         .run(fp)
       const b = this.db
         .prepare('UPDATE attempts SET fingerprint=NULL,bucket=NULL,measurement=NULL WHERE fingerprint=?')
@@ -567,6 +744,7 @@ export class Ledger {
       }
   }
   close() {
+    this.scores.close()
     this.db.close()
   }
 }

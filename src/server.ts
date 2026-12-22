@@ -1,4 +1,4 @@
-import { deploymentRegistry } from './registry.ts'
+import { deploymentRegistry, parseRegistry } from './registry.ts'
 import { ModelCatalog } from './catalog.ts'
 import { approvedRelease } from './summary-release.ts'
 import { protocol } from './providers.ts'
@@ -57,7 +57,24 @@ function timing(prefix: string) {
       }
     : undefined
 }
-const privateRemote = process.env.ALLOW_PRIVATE_HTTPS === '1' && LOCAL_ONLY !== '1'
+const registryPath = process.env.DEPLOYMENT_REGISTRY
+if (
+  registryPath &&
+  (LOCAL_URL ||
+    SECONDARY_URL ||
+    REMOTE_URL ||
+    process.env.REMOTE_REGISTRY ||
+    process.env.ENVOY_OPENAI === '1' ||
+    statSync(registryPath).size > 65536)
+)
+  throw Error('Use one deployment registry up to 64 KiB without legacy endpoints')
+const registry = registryPath
+  ? parseRegistry(readFileSync(registryPath, 'utf8'), process.env)
+  : undefined
+const registryLocals = registry?.models.filter((m) => m.kind === 'local') ?? []
+const privateRemote = registry
+  ? registry.models.some((m) => m.kind === 'cloud')
+  : process.env.ALLOW_PRIVATE_HTTPS === '1' && LOCAL_ONLY !== '1'
 const subscription = privateRemote && process.env.REMOTE_BILLING === 'subscription'
 if (subscription && process.env.REMOTE_COST && number('REMOTE_COST') !== 0)
   throw Error('Use metered billing when dispatches cost money')
@@ -68,6 +85,7 @@ const remoteOrigin =
       : localEndpoint(REMOTE_URL)
     : ''
 if (
+  !registry &&
   privateRemote &&
   (!remoteOrigin ||
     !process.env.ENVOY_CLIENT_TOKEN?.trim() ||
@@ -114,7 +132,13 @@ function add(kind: Deployment['kind'], url: string, model: string, secondary = f
 }
 const cacheDir = join(homedir(), '.envoy-router')
 if (!LEDGER_PATH) mkdirSync(cacheDir, { recursive: true, mode: 0o700 })
-const ledger = new Ledger(LEDGER_PATH || join(cacheDir, 'history.db'))
+const scoreMode = process.env.SCORE_HISTORY_MODE ?? 'compact'
+if (!['compact', 'full'].includes(scoreMode)) throw Error('Invalid SCORE_HISTORY_MODE')
+const ledger = new Ledger(
+  LEDGER_PATH || join(cacheDir, 'history.db'),
+  number('SCORE_HISTORY_DAYS', 0),
+  scoreMode === 'full',
+)
 const catalog = new ModelCatalog(
   join(LEDGER_PATH ? dirname(LEDGER_PATH) : cacheDir, 'catalog-v1.json'),
   process.env.CATALOG_FILE,
@@ -124,29 +148,43 @@ const mode = process.env.LOCAL_EVAL ?? 'auto'
 if (!['auto', 'off', 'quick', 'full'].includes(mode)) throw Error('Invalid LOCAL_EVAL')
 let trusted = false,
   secondaryTrusted = false
+const probeIds = new Set<string>()
+function registrySource(template: Deployment) {
+  return () =>
+    probeIds.has(template.deploymentId!)
+      ? models.find((m) => m.deploymentId === template.deploymentId)
+      : undefined
+}
 const scheduler = new Scheduler(
   ledger,
-  () => (trusted ? models.find((m) => m.kind === 'local' && !m.secondary) : undefined),
+  registryLocals[0]
+    ? registrySource(registryLocals[0])
+    : () => (trusted ? models.find((m) => m.kind === 'local' && !m.secondary) : undefined),
   mode === 'quick' ? 'quick' : 'full',
   number('EVAL_IDLE_MS'),
   number('EVAL_LIMIT', supportedCount),
-  () => (secondaryTrusted ? models.find((m) => m.secondary) : undefined),
+  registryLocals[1]
+    ? registrySource(registryLocals[1])
+    : () => (secondaryTrusted ? models.find((m) => m.secondary) : undefined),
   number('SEMANTIC_EVAL_LIMIT', 3),
+  registryLocals.slice(2).map(registrySource),
 )
 const revisions = (m: Deployment, metadata: Record<string, unknown> = {}) => {
   restoreDeployment(
     m,
     {
       ...metadata,
-      override: m.account
-        ? process.env['ENVOY_REMOTE_' + m.account + '_REVISION']
-        : process.env[
-            m.secondary
-              ? 'SECONDARY_REVISION'
-              : m.kind === 'local'
-                ? 'LOCAL_REVISION'
-                : 'REMOTE_REVISION'
-          ],
+      override: m.deploymentId
+        ? m.revision
+        : m.account
+          ? process.env['ENVOY_REMOTE_' + m.account + '_REVISION']
+          : process.env[
+              m.secondary
+                ? 'SECONDARY_REVISION'
+                : m.kind === 'local'
+                  ? 'LOCAL_REVISION'
+                  : 'REMOTE_REVISION'
+            ],
     },
     ledger,
   )
@@ -166,6 +204,38 @@ const origins = LOCAL_URL
             'http://127.0.0.1:' + port !== secondaryOrigin,
         )
         .map((port) => 'http://127.0.0.1:' + port)
+let refreshing = false
+async function refreshRegistry() {
+  if (!registry || refreshing) return
+  refreshing = true
+  try {
+    const batch = new Map<string, Promise<any>>()
+    const matches = await Promise.all(
+      registryLocals.map((m) => discoverLocal([m.origin], ledger, m.model, false, undefined, batch)),
+    )
+    const next: Deployment[] = []
+    const trustedIds = new Set<string>()
+    for (const [i, m] of registryLocals.entries()) {
+      const match = matches[i]
+      if (!match?.metadata) continue
+      const updated = {
+        ...m,
+        structured: match.structured,
+        context: match.context ? Math.min(m.context ?? Infinity, match.context) : m.context,
+      }
+      revisions(updated, match.metadata)
+      next.push(updated)
+      if (mode !== 'off' && (match.structured || match.localTag || mode === 'quick' || mode === 'full'))
+        trustedIds.add(m.deploymentId!)
+    }
+    probeIds.clear()
+    for (const id of trustedIds) probeIds.add(id)
+    models.splice(0, models.length, ...next, ...registry.models.filter((m) => m.kind === 'cloud'))
+    scheduler.changed()
+  } finally {
+    refreshing = false
+  }
+}
 async function refreshSecondary() {
   if (!secondaryOrigin) return
   const match = await discoverLocal([secondaryOrigin], ledger, SECONDARY_MODEL)
@@ -230,8 +300,11 @@ if (LOCAL_URL && LOCAL_MODEL) {
   revisions(models[0])
 }
 // Resolve local versus remote metadata before accepting any user prompt.
-await refresh()
-await refreshSecondary()
+if (registry) await refreshRegistry()
+else {
+  await refresh()
+  await refreshSecondary()
+}
 if (direct) models.push({ ...direct, eta: number('REMOTE_ETA'), timing: timing('REMOTE_') })
 if (REMOTE_URL && LOCAL_ONLY !== '1') {
   if (!REMOTE_MODEL || !REMOTE_TOKEN) throw Error('Explicit REMOTE_MODEL and REMOTE_TOKEN required')
@@ -239,7 +312,7 @@ if (REMOTE_URL && LOCAL_ONLY !== '1') {
     throw Error('Private HTTPS requires REMOTE_COST')
   add('cloud', REMOTE_URL, REMOTE_MODEL)
 }
-let connections
+let connections = registry?.connections
 if (process.env.REMOTE_REGISTRY && LOCAL_ONLY !== '1') {
   const file = process.env.REMOTE_REGISTRY
   if (
@@ -317,9 +390,11 @@ server.listen(Number(PORT), '127.0.0.1', () => {
 })
 
 const update = setInterval(() => {
-  void Promise.all([refresh(), refreshSecondary(), catalog.refresh()]).catch(() =>
-    console.error('Discovery refresh failed'),
-  )
+  void Promise.all(
+    registry
+      ? [refreshRegistry(), catalog.refresh()]
+      : [refresh(), refreshSecondary(), catalog.refresh()],
+  ).catch(() => console.error('Discovery refresh failed'))
 }, 30000)
 update.unref()
 server.once('close', () => clearInterval(update))

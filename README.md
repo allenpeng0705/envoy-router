@@ -2,11 +2,19 @@
 
 See the [current milestone assessment](docs/implementation-plan.md#milestone-assessment-after-m88) for implementation status, remaining validation and the recommended next step.
 
+**[M9.0c decision replay](docs/results/m90c.md)** reproduces baseline choices offline from frozen profiles and policy inputs. See [replay and grade corrections](QuickStart.md#decision-replay-and-grade-corrections) for opt-in setup.
+
+**[M9.0b durable scoring history](docs/results/m90b.md)** is opt-in. See the [history controls](QuickStart.md#optional-score-history) for retention, local replay and erasure. Back up the closed ledger before upgrading to schema 14.
+
+**[Capability, history, latency and billing](docs/results/readiness.md)** covers operation counts, learning from downstream checks and per-account reconciliation. See [independent outcomes and billing](QuickStart.md#independent-outcomes-and-billing).
+
+**[M1 through M8 validation](docs/results/foundation.md)** covers live local recovery, timing, rollback and outstanding evidence. The [M9.0 scoring snapshot](docs/results/m90.md) is available for offline testing. Normal routing still uses the existing rules.
+
 **[M8.8 routing corrections and validation](docs/results/m88.md)** covers recovery reliability, latency estimates, metered accounts, separate evaluation allowances and live llama.cpp and Strata checks.
 
 **[M8.7 hardening and validation](docs/results/m87.md)** covers recovery history, profile isolation, checked confidence, additional subscription accounts and optional semantic evaluation. See the [QuickStart](QuickStart.md#additional-included-accounts).
 
-**[M8.6 alignment review](docs/alignment-review.md)** covers shared endpoints, output limits, separate recovery evidence and checked cloud-to-local fallback. Back up the closed ledger before upgrading to schema 11.
+**[M8.6 alignment review](docs/alignment-review.md)** covers shared endpoints, output limits, separate recovery evidence and checked cloud-to-local fallback.
 
 **[M8.3–5 development report](docs/results/m8-release.md)** — Summary calibration, guarded rollback and offline creative and code evaluations are available. No production override or code runner is approved.
 
@@ -57,6 +65,8 @@ A valid JSON response can still contain the wrong amount. The router needs a way
 
 ## Model registry
 
+For several models on one engine or across engines, use the optional [deployment registry](QuickStart.md#deployment-registry). It supports up to 64 local and included-subscription deployments. Existing single-model and two-slot setups need no changes. See the [M9.1 verification report](docs/results/m91.md).
+
 Each entry describes a model as deployed at a particular endpoint. Possible backends include local engines such as llama.cpp and Strata, and cloud providers such as OpenAI, DeepSeek, Anthropic, and Qwen.
 
 | Property | How the router uses it |
@@ -67,7 +77,13 @@ Each entry describes a model as deployed at a particular endpoint. Possible back
 | Input and output prices, optional local running cost | Estimate the cost of each attempt |
 | Capability scores by task type | Estimate which models can handle extraction, summarization, coding, and other tasks |
 
+## Inspect request difficulty
+
+[Shadow assessment](QuickStart.md#inspect-request-difficulty) records task requirements on the same scale as capability probes when score history is enabled. It uses local rules and adds no inference calls. The current router continues to make the dispatch decision. See [M9.3 results](docs/results/m93.md).
+
 ## How the router learns what a model can do
+
+[M9.2](docs/results/m92.md) gives model probes and task difficulty a shared, versioned scale. [Inspect a deployment](QuickStart.md#inspect-difficulty-and-capability) from existing evidence without running inference. The estimates are diagnostic. The baseline still selects models. [M9.2b](docs/results/m92b.md) uses weak starting estimates and verified history to prioritize additional local checks during idle time.
 
 The router estimates **how likely each available model is to succeed on this particular task**. A short request to reconcile contradictory totals can be harder than a long request to copy a single labeled field.
 

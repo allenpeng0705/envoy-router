@@ -1,6 +1,7 @@
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import {
   creativeAudit,
+  auditPilot,
   codeAudit,
   codeSuite,
   creativeSuite,
@@ -9,7 +10,7 @@ import {
 import { calibrate, approvedRelease } from '../src/summary-release.ts'
 import { fixture } from './summary-fixture.ts'
 const [track, path] = process.argv.slice(2)
-function input() {
+function input(path = process.argv[3]) {
   if (!path || statSync(path).size > 8388608) throw Error('Expected local JSON file under 8 MiB')
   try {
     return JSON.parse(readFileSync(path, 'utf8'))
@@ -48,9 +49,19 @@ function report() {
     const result = calibrate(data)
     return { ...result, approved: !!approvedRelease(data) }
   }
+  if (track === 'pilot') {
+    const [key, ...votes] = process.argv.slice(4)
+    if (!key || ![2, 3].includes(votes.length))
+      throw Error('Supply packet, private key and two or three ballots')
+    return auditPilot(
+      input(),
+      input(key),
+      votes.map((v) => input(v)),
+    )
+  }
   if (track === 'creative') return creativeAudit(input())
   if (track === 'code') return codeAudit(path ? input() : undefined)
-  if (track) throw Error('Use demo, summary, blind, creative or code')
+  if (track) throw Error('Use demo, summary, blind, pilot, creative or code')
   return {
     creative: { suite: creativeSuite, eligible: false },
     code: { suite: codeSuite, ...codeAudit() },

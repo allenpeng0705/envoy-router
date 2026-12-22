@@ -167,7 +167,7 @@ for (const limit of [1, 2])
     const row = ledger.read(response.headers.get('x-request-id')!)!
     assert.equal(row.decision.billing, 'included')
     assert.equal(row.decision.template, task.check!.key)
-    assert.equal(row.decision.scoring.version, 'baseline-v3')
+    assert.equal(row.decision.scoring.version, 'baseline-v4')
     assert.equal((await post(url, body)).status, 429)
     assert.equal(x.requests.length, 1)
     assert.equal(y.requests.length, limit - 1)

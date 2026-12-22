@@ -89,59 +89,71 @@ const input = {
     },
   ],
 }
-test('live gateway shadows without duplicate calls, respects constraints and rolls back failures', async (t) => {
-  const ledger = new Ledger()
-  seed(ledger)
-  for (let i = 0; i < 60; i++) {
-    // Same difficulty but outside the single-turn training subset (e.g. streamed).
-    const id = 'other-subtotal' + i
-    ledger.reserve(id, 0, 0, 'Balanced', { difficulty: 2, family: 'invoice' })
-    ledger.record(id, 1, 'local', 'invalid', 0, 0, 10, fp, 'due-v1')
-    ledger.finish(id, 0, 'failed')
-  }
-  await delay(5)
-  const data = replayData()
-  const trace: string[] = []
-  const good = { text: '{"due":47}' }
-  const a = await provider('L', [good, 403, 403], trace)
-  const b = await provider('C', [good, good], trace)
-  t.after(a.close)
-  t.after(b.close)
-  const models = [
-    { kind: 'local' as const, model: 'l', origin: a.url, fingerprint: fp, quality: 0.5, cost: 60 },
-    {
-      kind: 'cloud' as const,
-      model: 'r',
-      origin: b.url,
-      fingerprint: data.remote,
-      quality: 0.95,
-      cost: 100,
-    },
-  ]
-  const server = gateway('', '', { models, ledger, policy: {}, token: 'synthetic' })
-  const url = await listen(server)
-  t.after(() => {
-    server.close()
-    server.closeAllConnections()
+for (const recovered of [false, true])
+  test('gateway shadows and rolls back repeated primary failures, recovered=' + recovered, async (t) => {
+    const ledger = new Ledger()
+    seed(ledger)
+    for (let i = 0; i < 60; i++) {
+      // Same difficulty but outside the single-turn training subset (e.g. streamed).
+      const id = 'other-subtotal' + i
+      ledger.reserve(id, 0, 0, 'Balanced', { difficulty: 2, family: 'invoice' })
+      ledger.record(id, 1, 'local', 'invalid', 0, 0, 10, fp, 'due-v1')
+      ledger.finish(id, 0, 'failed')
+    }
+    await delay(5)
+    const data = replayData()
+    const trace: string[] = []
+    const good = { text: '{"due":47}' }
+    const failure = recovered ? { text: '{"due":0}' } : 403
+    const a = await provider('L', [good, failure, failure], trace)
+    const b = await provider('C', [good, good, good, good], trace)
+    t.after(a.close)
+    t.after(b.close)
+    const models = [
+      { kind: 'local' as const, model: 'l', origin: a.url, fingerprint: fp, quality: 0.5, cost: 60 },
+      {
+        kind: 'cloud' as const,
+        model: 'r',
+        origin: b.url,
+        fingerprint: data.remote,
+        quality: 0.95,
+        cost: 100,
+      },
+    ]
+    const server = gateway('', '', { models, ledger, policy: {}, token: 'synthetic' })
+    const url = await listen(server)
+    t.after(() => {
+      server.close()
+      server.closeAllConnections()
+    })
+    const first = await post(url, input)
+    assert.equal(first.status, 200)
+    assert.equal(ledger.read(first.headers.get('x-request-id')!)?.decision.shadow, 'local')
+    assert.deepEqual(trace, ['C'])
+    assert.equal(ledger.learning.evaluate(data).reason, 'passed')
+    const task = analyze(input.messages)
+    for (const policy of [{ budget: 100 }, { localOnly: true }, { deadline: 5 }]) {
+      const candidates = models.map((m) => ({ ...m, eta: m.kind === 'local' ? 10 : 2 }))
+      const base = plan(candidates, task, policy)!
+      assert.equal(
+        ledger.learning.choose(candidates, task, policy, base).route.first.kind,
+        base.first.kind,
+      )
+    }
+    assert.equal((await post(url, input)).status, 200)
+    for (let i = 0; i < 2; i++) {
+      const r = await post(url, input)
+      assert.equal(r.status, recovered ? 200 : 422)
+      const row = ledger.read(r.headers.get('x-request-id')!)!
+      assert.equal(row.spent, recovered ? 160 : 60)
+      assert.equal(row.state, recovered ? 'ok' : 'failed')
+      if (i === 0) assert.notEqual(ledger.learning.status().active, 'baseline')
+    }
+    assert.equal(ledger.learning.status().active, 'baseline')
+    assert.equal((await post(url, input)).status, 200)
+    assert.deepEqual(trace, recovered ? ['C', 'L', 'L', 'C', 'L', 'C', 'C'] : ['C', 'L', 'L', 'L', 'C'])
+    assert.equal(ledger.learning.status().active, 'baseline')
   })
-  const first = await post(url, input)
-  assert.equal(first.status, 200)
-  assert.equal(ledger.read(first.headers.get('x-request-id')!)?.decision.shadow, 'local')
-  assert.deepEqual(trace, ['C'])
-  assert.equal(ledger.learning.evaluate(data).reason, 'passed')
-  const task = analyze(input.messages)
-  for (const policy of [{ budget: 100 }, { localOnly: true }, { deadline: 5 }]) {
-    const candidates = models.map((m) => ({ ...m, eta: m.kind === 'local' ? 10 : 2 }))
-    const base = plan(candidates, task, policy)!
-    assert.equal(
-      ledger.learning.choose(candidates, task, policy, base).route.first.kind,
-      base.first.kind,
-    )
-  }
-  for (const status of [200, 422, 422, 200]) assert.equal((await post(url, input)).status, status)
-  assert.deepEqual(trace, ['C', 'L', 'L', 'L', 'C'])
-  assert.equal(ledger.learning.status().active, 'baseline')
-})
 
 test('equivalent replay key ordering cannot reactivate a rolled back version', async (t) => {
   const ledger = new Ledger()

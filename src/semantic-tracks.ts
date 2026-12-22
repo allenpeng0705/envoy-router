@@ -160,6 +160,72 @@ export function creativeAudit(pairs: CreativePair[]) {
   }
 }
 
+type PilotPacket = ReturnType<typeof blindBriefs>['packet']
+type PilotKey = ReturnType<typeof blindBriefs>['key']
+type Ballot = {
+  packetId: string
+  reviewer: string
+  ratings: (Omit<Vote, 'reviewer'> & { group: string })[]
+}
+// IDs detect mixed-up runs, not reviewer identity. Keep the key with the coordinator.
+export function pilotFiles(packet: PilotPacket, key: PilotKey) {
+  check(
+    Array.isArray(packet) &&
+      Array.isArray(key) &&
+      packet.length === briefs.length &&
+      key.length === packet.length,
+  )
+  const packetId = digest([creativeSuite, packet], true)
+  const ratings = packet.map((p, i) => {
+    check(
+      p.group === briefs[i].id &&
+        p.brief === creativePrompt(briefs[i]) &&
+        key[i].group === p.group &&
+        ['A', 'B'].includes(key[i].local),
+    )
+    check([p.A, p.B].every((s) => typeof s === 'string' && s.trim()))
+    return { group: p.group, preference: null, a: [null, null, null, null], b: [null, null, null, null] }
+  })
+  return {
+    privateFile: { key, binding: digest([packetId, key], true) },
+    ballot: { packetId, reviewer: '', ratings },
+  }
+}
+export function auditPilot(
+  packet: PilotPacket,
+  privateFile: ReturnType<typeof pilotFiles>['privateFile'],
+  ballots: Ballot[],
+) {
+  const files = pilotFiles(packet, privateFile.key)
+  check(
+    files.privateFile.binding === privateFile.binding &&
+      Array.isArray(ballots) &&
+      [2, 3].includes(ballots.length),
+  )
+  for (const b of ballots)
+    check(
+      b.packetId === files.ballot.packetId &&
+        Array.isArray(b.ratings) &&
+        b.ratings.length === packet.length,
+    )
+  return creativeAudit(
+    packet.map((p, i) => {
+      const local = privateFile.key[i].local
+      const votes = ballots.map((b) => {
+        const rating = b.ratings[i]
+        check(rating.group === p.group)
+        return { ...rating, reviewer: b.reviewer }
+      })
+      return {
+        group: p.group,
+        local: local as 'A' | 'B',
+        constraintsMet: Object.values(constraints(briefs[i], local === 'A' ? p.A : p.B)).every(Boolean),
+        votes,
+      }
+    }),
+  )
+}
+
 export const codeBank = manifest.cases.filter((c) => c.family === 'coding')
 export const codeSuite = digest(['isolated-report-v1', codeBank.map((c) => c.digest)])
 export type CodeReport = {

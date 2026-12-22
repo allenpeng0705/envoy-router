@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { once } from 'node:events'
+import { exercise } from '../tests/m3-live.ts'
 import { acquire } from './setup-local.ts'
 import releases from './releases.json' with { type: 'json' }
 import { runWorkload } from '../src/workloads.ts'
@@ -71,6 +72,9 @@ async function main() {
     writeFileSync('dist/workload-ollama.json', JSON.stringify(report, null, 2))
     console.log(report.total)
     if (report.total.errors) process.exitCode = 1
+    if (process.argv.includes('--compatibility')) {
+      await exercise(url, 'envoy-qwen-test', true)
+    }
   } finally {
     if (server.exitCode === null) server.kill()
     await exit

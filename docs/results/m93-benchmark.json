@@ -1,0 +1,76 @@
+{
+  "node": "v26.2.0",
+  "firstMs": 5.312300000000008,
+  "ordinary": {
+    "rounds": 5000,
+    "assessment": {
+      "median": 0.007600000000010709,
+      "p95": 0.012399999999985312
+    },
+    "includingAnalysis": {
+      "median": 0.009899999999987585,
+      "p95": 0.016100000000022874
+    }
+  },
+  "longInput": {
+    "rounds": 100,
+    "assessment": {
+      "median": 0.07130000000000791,
+      "p95": 0.08010000000001583
+    },
+    "includingAnalysis": {
+      "median": 1.484800000000007,
+      "p95": 1.6739000000000033
+    }
+  },
+  "longHistory": {
+    "rounds": 100,
+    "assessment": {
+      "median": 0.0049999999999954525,
+      "p95": 0.005900000000053751
+    },
+    "includingAnalysis": {
+      "median": 0.09350000000000591,
+      "p95": 0.10700000000002774
+    }
+  },
+  "development": {
+    "total": 42,
+    "abstained": 12,
+    "exact": 29,
+    "under": 0,
+    "over": 1,
+    "wrongTrack": 0
+  },
+  "probes": {
+    "total": 120,
+    "abstained": 5,
+    "exact": 110,
+    "under": 0,
+    "over": 5,
+    "wrongTrack": 0
+  },
+  "referenceBank": {
+    "total": 110,
+    "abstained": 10,
+    "exact": 98,
+    "under": 0,
+    "over": 2,
+    "wrongTrack": 0
+  },
+  "independent": {
+    "total": 24,
+    "matched": 19,
+    "wrongTrack": 0,
+    "abstained": 5
+  },
+  "holdoutDigest": "7bd71bdbb9ca6fcb32967d744b5aa8ce3cfb2a726d2a4ae273499d0434e32a71",
+  "extraction": {
+    "total": 24,
+    "abstained": 0,
+    "exact": 23,
+    "under": 0,
+    "over": 1,
+    "wrongTrack": 0
+  }
+}

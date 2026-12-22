@@ -1,8 +1,10 @@
+import { nextReference } from './intelligence.ts'
+import { referenceSuite, gradeReference } from './reference-bank.ts'
 import { nextVariant, variantSuite } from './evolution.ts'
 import { nextSummary, summarySuite, screenSignal } from './summary-screen.ts'
 import { slots } from './discovery.ts'
 import { freemem } from 'node:os'
-import { generate } from './adapter.ts'
+import { generate, refused } from './adapter.ts'
 import { supportedCount, manifest, check, probeMessages } from './evaluation.ts'
 import type { Ledger } from './ledger.ts'
 import type { Deployment } from './plan.ts'
@@ -14,6 +16,7 @@ export class Scheduler {
   private foreground = 0
   private stopped = false
   private sent = 0
+  private rotation = new Map<string, number>()
   private summarySent = 0
   private summaryLimit: number
   private failures = 0
@@ -26,7 +29,9 @@ export class Scheduler {
   private ledger: Ledger
   private get: () => Deployment | undefined
   private secondary: () => Deployment | undefined
-  private turnSecondary = false
+  private cursor = 0
+  private extra: (() => Deployment | undefined)[]
+  private extraRevisions?: string
   private secondaryFingerprint?: string
   private mode: 'quick' | 'full'
   private idleMs?: number
@@ -40,10 +45,12 @@ export class Scheduler {
     limit = supportedCount,
     secondary: () => Deployment | undefined = () => undefined,
     summaryLimit = 3,
+    extra: (() => Deployment | undefined)[] = [],
   ) {
     this.ledger = ledger
     this.get = get
     this.secondary = secondary
+    this.extra = extra
     this.mode = mode
     this.idleMs = idleMs
     this.limit = limit
@@ -51,7 +58,7 @@ export class Scheduler {
   }
   status() {
     return {
-      mode: this.get() || this.secondary() ? this.mode : 'off',
+      mode: this.get() || this.secondary() || this.extra.some((get) => get()) ? this.mode : 'off',
       startupRemaining: this.startupLeft,
       dispatched: this.sent + this.summarySent,
       capabilityDispatched: this.sent,
@@ -99,8 +106,14 @@ export class Scheduler {
   changed() {
     if (Date.now() - this.windowStart >= 3600000) {
       this.sent = 0
+      this.rotation.clear()
       this.summarySent = 0
       this.windowStart = Date.now()
+    }
+    const revisions = JSON.stringify(this.extra.map((get) => get()?.fingerprint))
+    if (this.extraRevisions !== revisions) {
+      this.extraRevisions = revisions
+      this.running?.abort()
     }
     if (this.secondaryFingerprint !== this.secondary()?.fingerprint) {
       this.secondaryFingerprint = this.secondary()?.fingerprint
@@ -154,8 +167,10 @@ export class Scheduler {
   }
   private async step() {
     if (!this.canDispatch()) return
-    const sources = this.turnSecondary ? [this.secondary, this.get] : [this.get, this.secondary]
-    for (const source of sources) {
+    const sources = [this.get, this.secondary, ...this.extra]
+    for (let offset = 0; offset < sources.length; offset++) {
+      const index = (this.cursor + offset) % sources.length
+      const source = sources[index]
       const m = source()
       if (!m?.fingerprint || m.kind !== 'local') continue
       const rows = fresh(m, this.ledger)
@@ -166,14 +181,25 @@ export class Scheduler {
           : undefined
       if (primary && !summary) this.screenSummary = false
       if (!summary && this.sent >= this.limit) continue
-      const reference = summary ? undefined : selectNext(rows, this.mode, this.target, this.targetLevel)
+      const baseline = summary ? undefined : selectNext(rows, this.mode, this.target, this.targetLevel)
+      // Reserve startup and the requested baseline band. Interleave at most one
+      // new reference per four dispatches on this model while baseline work remains.
+      const position = this.rotation.get(m.fingerprint) ?? 0
+      const opportunity =
+        !summary &&
+        this.mode === 'full' &&
+        (!baseline || (rows.length >= 4 && baseline.family !== this.target && position % 4 === 0))
       const variant =
-        reference || summary
+        baseline || summary
           ? undefined
           : nextVariant(this.ledger, m.fingerprint, Date.now() - (m.provisional ? 3600000 : 604800000))
-      const c = reference ?? variant
+      const extra =
+        opportunity && !variant
+          ? nextReference(m, this.ledger, this.target, this.targetLevel)
+          : undefined
+      const c = extra ?? baseline ?? variant
       if (!c && !summary) continue
-      this.turnSecondary = primary
+      this.cursor = (index + 1) % sources.length
       // Keep the requested family through quick screening and interruptions.
       // selectNext falls back to the general bank once this family is complete.
       if (m.structured) {
@@ -186,11 +212,14 @@ export class Scheduler {
         }
       }
       const fingerprint = m.fingerprint
-      const meta = summary ?? variant ?? manifest.cases.find((v) => v.id === c!.id)!
+      const meta = summary ?? extra ?? variant ?? manifest.cases.find((v) => v.id === c!.id)!
       const controller = new AbortController()
       this.running = controller
       if (summary) this.summarySent++
-      else this.sent++
+      else {
+        this.sent++
+        this.rotation.set(fingerprint, (position + 1) % 4)
+      }
       const start = performance.now()
       let outcome = 'error'
       let response
@@ -198,7 +227,11 @@ export class Scheduler {
         response = await generate(
           m.origin,
           m.model,
-          summary ? [{ role: 'user', content: summary.prompt }] : probeMessages(c!),
+          summary
+            ? [{ role: 'user', content: summary.prompt }]
+            : extra
+              ? [...(extra.history ?? []), { role: 'user', content: extra.prompt }]
+              : probeMessages((variant ?? baseline)!),
           AbortSignal.any([controller.signal, AbortSignal.timeout(manifest.timeoutMs)]),
           undefined,
           false,
@@ -209,19 +242,21 @@ export class Scheduler {
           ? choice.finish_reason === 'length'
             ? 'truncated'
             : screenSignal(summary, choice.message.content)
-          : choice.finish_reason === 'length'
+          : choice.finish_reason === 'length' || (extra && refused(response))
             ? 'fail'
-            : check(c!, choice.message.content)
+            : extra
+              ? gradeReference(extra, choice.message.content)
+              : check((variant ?? baseline)!, choice.message.content)
       } catch {
         /* Transport failure is not evidence of correctness. */
       }
       this.running = undefined
       if (!controller.signal.aborted && !this.stopped && source()?.fingerprint === fingerprint) {
-        if (primary && !summary) this.startupLeft = Math.max(0, this.startupLeft - 1)
+        if (primary && !summary && !extra) this.startupLeft = Math.max(0, this.startupLeft - 1)
         if (!summary) this.failures = outcome === 'error' ? this.failures + 1 : 0
         this.ledger.saveProbe(
           fingerprint,
-          summary ? summarySuite : variant ? variantSuite : manifest.suite,
+          summary ? summarySuite : extra ? referenceSuite : variant ? variantSuite : manifest.suite,
           meta.digest,
           {
             id: meta.id,
