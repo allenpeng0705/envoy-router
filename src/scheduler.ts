@@ -1,4 +1,5 @@
 import { nextVariant, variantSuite } from './evolution.ts'
+import { nextSummary, summarySuite, screenSignal } from './summary-screen.ts'
 import { slots } from './discovery.ts'
 import { freemem } from 'node:os'
 import { generate } from './adapter.ts'
@@ -13,14 +14,20 @@ export class Scheduler {
   private foreground = 0
   private stopped = false
   private sent = 0
+  private summarySent = 0
+  private summaryLimit: number
   private failures = 0
   private lastInteractive = 0
   private target?: string
   private targetLevel = 1
+  private screenSummary = false
   private lastFingerprint?: string
   private windowStart = Date.now()
   private ledger: Ledger
   private get: () => Deployment | undefined
+  private secondary: () => Deployment | undefined
+  private turnSecondary = false
+  private secondaryFingerprint?: string
   private mode: 'quick' | 'full'
   private idleMs?: number
   private startupLeft = 0
@@ -31,18 +38,25 @@ export class Scheduler {
     mode: 'quick' | 'full',
     idleMs?: number,
     limit = supportedCount,
+    secondary: () => Deployment | undefined = () => undefined,
+    summaryLimit = 3,
   ) {
     this.ledger = ledger
     this.get = get
+    this.secondary = secondary
     this.mode = mode
     this.idleMs = idleMs
     this.limit = limit
+    this.summaryLimit = summaryLimit
   }
   status() {
     return {
-      mode: this.get() ? this.mode : 'off',
+      mode: this.get() || this.secondary() ? this.mode : 'off',
       startupRemaining: this.startupLeft,
-      dispatched: this.sent,
+      dispatched: this.sent + this.summarySent,
+      capabilityDispatched: this.sent,
+      summaryDispatched: this.summarySent,
+      summaryLimit: this.summaryLimit,
       limit: this.limit,
       running: !!this.running,
       foreground: this.foreground,
@@ -71,6 +85,12 @@ export class Scheduler {
         Math.min(3, band.length) - Math.min(3, band.filter((c) => completed.has(c.id)).length)
     }
   }
+  requestSummary() {
+    if (this.mode === 'full' && this.get()?.fingerprint && this.summarySent < this.summaryLimit) {
+      this.screenSummary = true
+      if (!this.timer) this.schedule()
+    }
+  }
   stop() {
     this.stopped = true
     clearTimeout(this.timer)
@@ -79,7 +99,12 @@ export class Scheduler {
   changed() {
     if (Date.now() - this.windowStart >= 3600000) {
       this.sent = 0
+      this.summarySent = 0
       this.windowStart = Date.now()
+    }
+    if (this.secondaryFingerprint !== this.secondary()?.fingerprint) {
+      this.secondaryFingerprint = this.secondary()?.fingerprint
+      this.running?.abort()
     }
     if (this.get()?.fingerprint !== this.lastFingerprint) {
       clearTimeout(this.timer)
@@ -93,6 +118,7 @@ export class Scheduler {
       this.failures = 0
       this.target = undefined
       this.targetLevel = 1
+      this.screenSummary = false
       this.lastFingerprint = this.get()?.fingerprint
     }
     if (!this.timer) this.schedule()
@@ -101,7 +127,7 @@ export class Scheduler {
     return this.idleMs ?? (this.startupLeft > 0 ? 150 : 3000)
   }
   schedule() {
-    if (this.stopped || this.foreground || this.running || this.sent >= this.limit) return
+    if (!this.canDispatch()) return
     clearTimeout(this.timer)
     const idle = Math.max(0, this.lastInteractive + this.delayMs - performance.now())
     const delay = Math.max(
@@ -118,71 +144,96 @@ export class Scheduler {
     }, delay)
     this.timer.unref()
   }
-  private async step() {
-    const m = this.get()
-    if (
-      this.stopped ||
-      this.foreground ||
-      this.running ||
-      !m?.fingerprint ||
-      m.kind !== 'local' ||
-      this.sent >= this.limit
+  private canDispatch() {
+    return (
+      !this.stopped &&
+      !this.foreground &&
+      !this.running &&
+      (this.sent < this.limit || (this.screenSummary && this.summarySent < this.summaryLimit))
     )
-      return
-    const rows = fresh(m, this.ledger)
-    const reference = selectNext(rows, this.mode, this.target, this.targetLevel)
-    const variant = reference
-      ? undefined
-      : nextVariant(this.ledger, m.fingerprint, Date.now() - (m.provisional ? 3600000 : 604800000))
-    const c = reference ?? variant
-    if (!c) return
-    // Keep the requested family through quick screening and interruptions.
-    // selectNext falls back to the general bank once this family is complete.
-    if (m.structured) {
-      const state = await slots(m.origin)
-      if (this.foreground || this.running || this.stopped || this.get()?.fingerprint !== m.fingerprint)
-        return
-      if (state?.busy || this.lastInteractive + this.delayMs > performance.now()) {
-        this.lastInteractive = performance.now()
-        this.schedule()
-        return
+  }
+  private async step() {
+    if (!this.canDispatch()) return
+    const sources = this.turnSecondary ? [this.secondary, this.get] : [this.get, this.secondary]
+    for (const source of sources) {
+      const m = source()
+      if (!m?.fingerprint || m.kind !== 'local') continue
+      const rows = fresh(m, this.ledger)
+      const primary = source === this.get
+      const summary =
+        primary && this.screenSummary && this.summarySent < this.summaryLimit
+          ? nextSummary(m, this.ledger)
+          : undefined
+      if (primary && !summary) this.screenSummary = false
+      if (!summary && this.sent >= this.limit) continue
+      const reference = summary ? undefined : selectNext(rows, this.mode, this.target, this.targetLevel)
+      const variant =
+        reference || summary
+          ? undefined
+          : nextVariant(this.ledger, m.fingerprint, Date.now() - (m.provisional ? 3600000 : 604800000))
+      const c = reference ?? variant
+      if (!c && !summary) continue
+      this.turnSecondary = primary
+      // Keep the requested family through quick screening and interruptions.
+      // selectNext falls back to the general bank once this family is complete.
+      if (m.structured) {
+        const state = await slots(m.origin)
+        if (!this.canDispatch() || source()?.fingerprint !== m.fingerprint) return
+        if (state?.busy || this.lastInteractive + this.delayMs > performance.now()) {
+          this.lastInteractive = performance.now()
+          this.schedule()
+          return
+        }
       }
+      const fingerprint = m.fingerprint
+      const meta = summary ?? variant ?? manifest.cases.find((v) => v.id === c!.id)!
+      const controller = new AbortController()
+      this.running = controller
+      if (summary) this.summarySent++
+      else this.sent++
+      const start = performance.now()
+      let outcome = 'error'
+      let response
+      try {
+        response = await generate(
+          m.origin,
+          m.model,
+          summary ? [{ role: 'user', content: summary.prompt }] : probeMessages(c!),
+          AbortSignal.any([controller.signal, AbortSignal.timeout(manifest.timeoutMs)]),
+          undefined,
+          false,
+          128,
+        )
+        const choice = response.choices[0]
+        outcome = summary
+          ? choice.finish_reason === 'length'
+            ? 'truncated'
+            : screenSignal(summary, choice.message.content)
+          : choice.finish_reason === 'length'
+            ? 'fail'
+            : check(c!, choice.message.content)
+      } catch {
+        /* Transport failure is not evidence of correctness. */
+      }
+      this.running = undefined
+      if (!controller.signal.aborted && !this.stopped && source()?.fingerprint === fingerprint) {
+        if (primary && !summary) this.startupLeft = Math.max(0, this.startupLeft - 1)
+        if (!summary) this.failures = outcome === 'error' ? this.failures + 1 : 0
+        this.ledger.saveProbe(
+          fingerprint,
+          summary ? summarySuite : variant ? variantSuite : manifest.suite,
+          meta.digest,
+          {
+            id: meta.id,
+            outcome,
+            ...measure(response, Math.round(performance.now() - start)),
+            phase: rows.length ? 'warm' : 'first',
+            freeRamMiB: Math.round(freemem() / 1048576),
+          },
+        )
+      }
+      this.schedule()
+      return
     }
-    const fingerprint = m.fingerprint
-    const meta = variant ?? manifest.cases.find((v) => v.id === c.id)!
-    const controller = new AbortController()
-    this.running = controller
-    this.sent++
-    const start = performance.now()
-    let outcome = 'error'
-    let response
-    try {
-      response = await generate(
-        m.origin,
-        m.model,
-        probeMessages(c),
-        AbortSignal.any([controller.signal, AbortSignal.timeout(manifest.timeoutMs)]),
-        undefined,
-        false,
-        128,
-      )
-      const choice = response.choices[0]
-      outcome = choice.finish_reason === 'length' ? 'fail' : check(c, choice.message.content)
-    } catch {
-      /* Transport failure is not evidence of correctness. */
-    }
-    this.running = undefined
-    if (!controller.signal.aborted && !this.stopped && this.get()?.fingerprint === fingerprint) {
-      this.startupLeft = Math.max(0, this.startupLeft - 1)
-      this.failures = outcome === 'error' ? this.failures + 1 : 0
-      this.ledger.saveProbe(fingerprint, variant ? variantSuite : manifest.suite, meta.digest, {
-        id: c.id,
-        outcome,
-        ...measure(response, Math.round(performance.now() - start)),
-        phase: rows.length ? 'warm' : 'first',
-        freeRamMiB: Math.round(freemem() / 1048576),
-      })
-    }
-    this.schedule()
   }
 }

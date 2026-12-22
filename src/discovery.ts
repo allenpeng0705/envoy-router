@@ -14,7 +14,7 @@ export async function discoverLocal(
       const url = localEndpoint(origin)
       const reject = () => {
         onRejected?.()
-        ledger.invalidate(url)
+        ledger.invalidate(url, requested)
         return undefined
       }
       const remoteName = (name: string) => /[-:]cloud$/i.test(name.trim())
@@ -31,12 +31,13 @@ export async function discoverLocal(
       try {
         const data = (await read('/v1/models'))?.data
         if (Array.isArray(data)) {
-          if (!requested && data.length > 1) return
+          if (!requested && data.length > 1) return reject()
           const row = requested ? data.find((m) => m?.id === requested) : data[0]
           if (requested && data.length && !row) return reject()
           if (typeof row?.id === 'string' && row.id.trim()) {
             if (remoteName(row.id) || row.remote_host || row.remote_model) return reject()
-            const props = await read('/props').catch(() => undefined)
+            // Endpoint-wide settings cannot identify an individual model in a shared catalog.
+            const props = data.length === 1 ? await read('/props').catch(() => undefined) : undefined
             const limits = [row.context_length, props?.default_generation_settings?.n_ctx].filter(
               (x) => Number.isSafeInteger(x) && x > 0,
             )
@@ -98,7 +99,7 @@ export async function discoverLocal(
       } catch {
         /* Only explicitly configured endpoints may reuse a cached identity. */
       }
-      const cached = allowCache ? ledger.cached(url) : undefined
+      const cached = allowCache ? ledger.cached(url, requested) : undefined
       if (cached && !remoteName(cached.model) && (!requested || cached.model === requested))
         return { origin: url, ...cached, structured: false, metadata: undefined, localTag: false }
     }),

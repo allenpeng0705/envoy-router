@@ -1,0 +1,15 @@
+{
+  "creative": {
+    "suite": "6e17b4c0002f7e992085f59bcce44dc2583f479e2868475835823ca02719f2db",
+    "eligible": false
+  },
+  "code": {
+    "suite": "5af6caa8686b460c8e924fa284594874b763e466174983f1a961294a09a44244",
+    "mode": "shadow",
+    "eligible": false,
+    "unsupported": 15,
+    "blockers": [
+      "no_reviewed_runner"
+    ]
+  }
+}

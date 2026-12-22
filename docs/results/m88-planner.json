@@ -1,0 +1,82 @@
+{
+  "previousPlanDigest": "ffd1d425143bf7ffdc86d4757c8ed4af9a31c82525126283649dcec7f35a036c",
+  "warmup": 100,
+  "results": [
+    {
+      "scenario": "slow",
+      "previous": {
+        "requests": 100,
+        "correct": 100,
+        "over2500ms": 0,
+        "observedP95Ms": 1541,
+        "predicted": 100,
+        "withinPredictedP95": 97
+      },
+      "current": {
+        "requests": 100,
+        "correct": 100,
+        "over2500ms": 0,
+        "observedP95Ms": 1541,
+        "predicted": 100,
+        "withinPredictedP95": 98
+      }
+    },
+    {
+      "scenario": "inaccurate",
+      "previous": {
+        "requests": 100,
+        "correct": 92,
+        "over2500ms": 0,
+        "observedP95Ms": 1291,
+        "predicted": 100,
+        "withinPredictedP95": 97
+      },
+      "current": {
+        "requests": 100,
+        "correct": 100,
+        "over2500ms": 0,
+        "observedP95Ms": 1541,
+        "predicted": 100,
+        "withinPredictedP95": 98
+      }
+    },
+    {
+      "scenario": "healthy",
+      "previous": {
+        "requests": 100,
+        "correct": 100,
+        "over2500ms": 0,
+        "observedP95Ms": 1291,
+        "predicted": 100,
+        "withinPredictedP95": 97
+      },
+      "current": {
+        "requests": 100,
+        "correct": 100,
+        "over2500ms": 0,
+        "observedP95Ms": 1291,
+        "predicted": 100,
+        "withinPredictedP95": 98
+      }
+    },
+    {
+      "scenario": "drift",
+      "previous": {
+        "requests": 100,
+        "correct": 100,
+        "over2500ms": 0,
+        "observedP95Ms": 1791,
+        "predicted": 100,
+        "withinPredictedP95": 88
+      },
+      "current": {
+        "requests": 100,
+        "correct": 100,
+        "over2500ms": 0,
+        "observedP95Ms": 1791,
+        "predicted": 100,
+        "withinPredictedP95": 96
+      }
+    }
+  ]
+}

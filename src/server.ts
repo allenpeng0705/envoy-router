@@ -1,4 +1,6 @@
+import { deploymentRegistry } from './registry.ts'
 import { ModelCatalog } from './catalog.ts'
+import { approvedRelease } from './summary-release.ts'
 import { protocol } from './providers.ts'
 import { apiBase } from './adapter.ts'
 import { discoverLocal } from './discovery.ts'
@@ -81,7 +83,10 @@ if (LOCAL_URL && remoteOrigin === localEndpoint(LOCAL_URL)) throw Error('Use dis
 const secondaryOrigin = SECONDARY_URL ? localEndpoint(SECONDARY_URL) : ''
 if (
   secondaryOrigin &&
-  (secondaryOrigin === remoteOrigin || (LOCAL_URL && secondaryOrigin === localEndpoint(LOCAL_URL)))
+  (secondaryOrigin === remoteOrigin ||
+    (LOCAL_URL &&
+      secondaryOrigin === localEndpoint(LOCAL_URL) &&
+      (!LOCAL_MODEL || !SECONDARY_MODEL || LOCAL_MODEL === SECONDARY_MODEL)))
 )
   throw Error('Use distinct secondary endpoint')
 function add(kind: Deployment['kind'], url: string, model: string, secondary = false) {
@@ -97,6 +102,7 @@ function add(kind: Deployment['kind'], url: string, model: string, secondary = f
       provider: kind === 'cloud' && privateRemote ? 'private' : undefined,
       model,
       context: number(prefix + 'CONTEXT'),
+      maxOutput: number(prefix + 'MAX_OUTPUT'),
       subscription: kind === 'cloud' && subscription,
       cost:
         kind === 'cloud' && subscription ? 0 : number(prefix + 'COST', kind === 'local' ? 0 : undefined),
@@ -116,23 +122,31 @@ const catalog = new ModelCatalog(
 await catalog.refresh()
 const mode = process.env.LOCAL_EVAL ?? 'auto'
 if (!['auto', 'off', 'quick', 'full'].includes(mode)) throw Error('Invalid LOCAL_EVAL')
-let trusted = false
+let trusted = false,
+  secondaryTrusted = false
 const scheduler = new Scheduler(
   ledger,
   () => (trusted ? models.find((m) => m.kind === 'local' && !m.secondary) : undefined),
   mode === 'quick' ? 'quick' : 'full',
   number('EVAL_IDLE_MS'),
   number('EVAL_LIMIT', supportedCount),
+  () => (secondaryTrusted ? models.find((m) => m.secondary) : undefined),
+  number('SEMANTIC_EVAL_LIMIT', 3),
 )
 const revisions = (m: Deployment, metadata: Record<string, unknown> = {}) => {
   restoreDeployment(
     m,
     {
       ...metadata,
-      override:
-        process.env[
-          m.secondary ? 'SECONDARY_REVISION' : m.kind === 'local' ? 'LOCAL_REVISION' : 'REMOTE_REVISION'
-        ],
+      override: m.account
+        ? process.env['ENVOY_REMOTE_' + m.account + '_REVISION']
+        : process.env[
+            m.secondary
+              ? 'SECONDARY_REVISION'
+              : m.kind === 'local'
+                ? 'LOCAL_REVISION'
+                : 'REMOTE_REVISION'
+          ],
     },
     ledger,
   )
@@ -157,12 +171,21 @@ async function refreshSecondary() {
   const match = await discoverLocal([secondaryOrigin], ledger, SECONDARY_MODEL)
   const old = models.findIndex((m) => m.secondary)
   if (old >= 0) models.splice(old, 1)
-  if (!match) return
+  secondaryTrusted = false
+  if (!match) {
+    scheduler.changed()
+    return
+  }
   add('local', match.origin, match.model, true)
   const m = models.at(-1)!
   if (match.context) m.context = Math.min(m.context ?? Infinity, match.context)
   m.structured = match.structured
   revisions(m, match.metadata)
+  secondaryTrusted =
+    mode !== 'off' &&
+    !!match.metadata &&
+    (match.structured || match.localTag || mode === 'quick' || mode === 'full')
+  scheduler.changed()
 }
 async function refresh() {
   let rejected = false
@@ -216,6 +239,26 @@ if (REMOTE_URL && LOCAL_ONLY !== '1') {
     throw Error('Private HTTPS requires REMOTE_COST')
   add('cloud', REMOTE_URL, REMOTE_MODEL)
 }
+let connections
+if (process.env.REMOTE_REGISTRY && LOCAL_ONLY !== '1') {
+  const file = process.env.REMOTE_REGISTRY
+  if (
+    !privateRemote ||
+    (!subscription && (process.env.REMOTE_BILLING !== 'metered' || !number('REMOTE_COST'))) ||
+    statSync(file).size > 65536
+  )
+    throw Error(
+      'Registry requires explicit subscription or metered HTTPS billing and a file up to 64 KiB',
+    )
+  const registry = deploymentRegistry(
+    readFileSync(file, 'utf8'),
+    process.env,
+    models.find((m) => m.kind === 'cloud')!,
+    REMOTE_TOKEN!,
+  )
+  models.push(...registry.models)
+  connections = registry.connections
+}
 for (const m of models) if (m.kind === 'cloud') revisions(m)
 // Optional controlled replay is read locally. No provider is called for comparison.
 const replayPath = process.env.POLICY_REPLAY
@@ -224,15 +267,40 @@ else if (replayPath) {
   if (statSync(replayPath).size > 2097152) throw Error('Replay exceeds 2 MiB')
   ledger.learning.evaluate(JSON.parse(readFileSync(replayPath, 'utf8')))
 }
+function loadRelease() {
+  const path = process.env.SEMANTIC_RELEASE
+  if (!path || process.env.POLICY_BASELINE === '1' || process.env.SEMANTIC_BASELINE === '1') return
+  try {
+    if (statSync(path).size > 8388608) throw Error()
+    const release = approvedRelease(JSON.parse(readFileSync(path, 'utf8')))
+    if (release) return release
+  } catch {
+    /* Untrusted evidence must not block startup or change the active baseline. */
+  }
+  console.error('Unapproved summary evidence. Retaining baseline.')
+}
+const semanticShadow = process.env.SEMANTIC_SHADOW !== '0'
+const summaryRelease = semanticShadow ? loadRelease() : undefined
+const revoked = process.env.SEMANTIC_REVOKE
+if (revoked) {
+  if (!/^[a-f0-9]{64}$/.test(revoked)) throw Error('Expected a summary release ID')
+  ledger.suspendSummary(revoked, 'operator')
+}
 const server = gateway(LOCAL_URL, LOCAL_MODEL, {
+  semanticShadow,
+  summaryRelease: summaryRelease?.id === revoked ? undefined : summaryRelease,
+  summaryScreen:
+    process.env.SEMANTIC_SCREEN === '1' || (!!summaryRelease && summaryRelease.id !== revoked),
   models,
   catalog,
   scheduler,
   token: REMOTE_TOKEN,
+  connections,
   openAIKey: direct ? process.env.OPENAI_API_KEY : undefined,
   clientToken: direct || privateRemote ? process.env.ENVOY_CLIENT_TOKEN : undefined,
   ledger,
   policy: {
+    cloudRecovery: subscription && !!connections && process.env.CLOUD_RECOVERY === '1',
     localOnly: LOCAL_ONLY === '1',
     background: BACKGROUND === '1',
     softTarget: number('SOFT_TARGET'),

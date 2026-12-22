@@ -1,8 +1,29 @@
 # Testing strategy
 
+See [M8.8 validation](results/m88.md) for current runtime behavior, regression checks and remaining work.
+
 Proposed acceptance contract for [the design](design.md). The [scenario catalog](../tests/scenarios.csv) defines planned black-box cases. The [runner](../tests/scenarios.ts) executes activated fixtures and reports pending entries. See the [M1 test record](results/m1.md) and [M2 live evaluation](results/m2.md). A catalog entry is a specification, never a passing test.
 
 Follow the [step-by-step implementation plan](implementation-plan.md) for delivery order and test gates.
+
+## M8 semantic evaluation
+
+See the [M8.3–5 report](results/m8-release.md) for the calibrated evidence format, shadow gates and rollback controls. Run `npm run test:semantic-report -- demo` for the synthetic calibration matrix. The default test suite covers concurrency, eligibility, migration and blind scoring without executing generated code.
+
+Run `npm run test:semantic` to inspect the shadow replay, `npm run test:summary-audit` for the synthetic comparison and `npm test` for the frozen-trace assertions and negative cases. For the pinned CPU cache use `npm run test:summary-live -- CACHE_DIRECTORY`. For an already running loopback model use `npm run test:summary-live -- --server http://127.0.0.1:8080 MODEL_ID`. Both live commands run local inference only. See [observed results and limitations](results/m8-shadow.md).
+
+Use the [open-ended routing protocol](open-ended-routing.md) for grouped holdouts, independent grading and promotion criteria. Keep these scenarios pending until executable fixtures exist. Test the production outcome separately from the offline grade.
+
+| Proposed case | Required observation |
+|---|---|
+| Correct format, reversed fact | A fluent answer can remain unknown online and fail independent review. It earns no verified credit. |
+| Perfect three-probe screen | Prioritize evaluation without enabling an unapproved route. |
+| Same source, many paraphrases | All versions share a split and count as one independent group. |
+| Slow but capable model | A route that cannot meet the target loses to a timely qualified alternative. |
+| Conflicting source instructions | Embedded text cannot enable cloud access or change privacy. |
+| Unsupported requested verification | Decline before dispatch, including when a matching calibration artifact exists. |
+| Changed deployment or expired evidence | Withdraw semantic eligibility and preserve unrelated exact checks. |
+| Shadow evaluation | Compare ordered provider calls and charges with the frozen baseline. Require no extra inference or retained user text. |
 
 ## What must be proved
 

@@ -1,0 +1,127 @@
+{
+  "model": "m1-pinned",
+  "suite": "f17e3c27e1489676b2eac4053ec841a9953408642b776fc3e3b9768e5413e0a0",
+  "split": 12,
+  "rows": [
+    {
+      "i": 0,
+      "correct": false,
+      "ms": 659
+    },
+    {
+      "i": 1,
+      "correct": false,
+      "ms": 168
+    },
+    {
+      "i": 2,
+      "correct": true,
+      "ms": 118
+    },
+    {
+      "i": 3,
+      "correct": false,
+      "ms": 1331
+    },
+    {
+      "i": 4,
+      "correct": true,
+      "ms": 97
+    },
+    {
+      "i": 5,
+      "correct": false,
+      "ms": 145
+    },
+    {
+      "i": 6,
+      "correct": false,
+      "ms": 1066
+    },
+    {
+      "i": 7,
+      "correct": true,
+      "ms": 106
+    },
+    {
+      "i": 8,
+      "correct": true,
+      "ms": 118
+    },
+    {
+      "i": 9,
+      "correct": false,
+      "ms": 247
+    },
+    {
+      "i": 10,
+      "correct": true,
+      "ms": 108
+    },
+    {
+      "i": 11,
+      "correct": true,
+      "ms": 129
+    },
+    {
+      "i": 12,
+      "correct": false,
+      "ms": 280
+    },
+    {
+      "i": 13,
+      "correct": true,
+      "ms": 108
+    },
+    {
+      "i": 14,
+      "correct": true,
+      "ms": 124
+    },
+    {
+      "i": 15,
+      "correct": false,
+      "ms": 1348
+    },
+    {
+      "i": 16,
+      "correct": true,
+      "ms": 109
+    },
+    {
+      "i": 17,
+      "correct": false,
+      "ms": 163
+    },
+    {
+      "i": 18,
+      "correct": false,
+      "ms": 682
+    },
+    {
+      "i": 19,
+      "correct": true,
+      "ms": 122
+    },
+    {
+      "i": 20,
+      "correct": false,
+      "ms": 119
+    },
+    {
+      "i": 21,
+      "correct": false,
+      "ms": 1346
+    },
+    {
+      "i": 22,
+      "correct": true,
+      "ms": 110
+    },
+    {
+      "i": 23,
+      "correct": false,
+      "ms": 124
+    }
+  ]
+}

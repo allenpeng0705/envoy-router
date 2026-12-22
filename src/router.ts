@@ -1,4 +1,8 @@
+import { assess, scoringVersion, requirements, recoveryScore } from './scoring.ts'
 import type { ModelCatalog } from './catalog.ts'
+import { semanticShadow } from './semantic.ts'
+import { chooseSummary, type Release } from './summary-release.ts'
+import { summaryProfile } from './summary-screen.ts'
 import { anthropic } from './providers.ts'
 import { sendOpenAI, quote, charge as usageCharge } from './cloud.ts'
 import { createServer } from 'node:http'
@@ -12,6 +16,9 @@ import { profile, predict, measure } from './profile.ts'
 import { Ledger } from './ledger.ts'
 import {
   analyze,
+  capabilityFamily,
+  fitsContext,
+  outputBudget,
   plan,
   validate,
   type Route,
@@ -26,6 +33,9 @@ import { relay, interrupt } from './stream.ts'
 export { valid }
 
 type Options = {
+  summaryRelease?: Release
+  semanticShadow?: boolean
+  summaryScreen?: boolean
   catalog?: ModelCatalog
   scheduler?: Scheduler
   localGeneration?: { maxTokens: number; temperature: number }
@@ -35,14 +45,39 @@ type Options = {
   models: Deployment[]
   policy: Policy
   token?: string
+  connections?: ReadonlyMap<string, { token: string; group: string }>
   ledger: Ledger
 }
 export function gateway(origin: string, model: string, options?: Options) {
   const ledger = options?.ledger ?? new Ledger()
   const models: Deployment[] =
     options?.models ?? (origin && model ? [{ kind: 'local', origin, model, cost: 0 }] : [])
-  let quotaPauseUntil = 0
+  const connections = new Map(options?.connections)
+  const key = (m: Deployment) => (m.account ? JSON.stringify([m.origin, m.account]) : m.origin)
+  const keys = new Set(models.filter((m) => m.kind === 'cloud' && m.provider !== 'openai').map(key))
+  if (options?.token && !connections.size && keys.size === 1)
+    connections.set([...keys][0], { token: options.token, group: 'default' })
+  if (
+    (options?.connections || options?.token) &&
+    [...keys].some((k) => !connections.get(k)?.token || !connections.get(k)?.group)
+  )
+    throw Error('Configure credentials and a quota group for each remote origin')
+  const group = (m: Deployment) => connections.get(key(m))?.group ?? 'default'
+  const pauses = new Map<string, number>()
+  const paused = (m: Deployment) => !!m.subscription && Date.now() < (pauses.get(group(m)) ?? 0)
   const busy = new Set<string>()
+  // Coalesce simultaneous polls only. Retries always get a fresh queue reading.
+  const polling = new Map<string, ReturnType<typeof slots>>()
+  function currentLoad(m: Deployment) {
+    const rate = m.observedRate ?? m.timing?.rate
+    const k = JSON.stringify([m.origin, rate])
+    let pending = polling.get(k)
+    if (!pending) {
+      pending = slots(m.origin, rate).finally(() => polling.delete(k))
+      polling.set(k, pending)
+    }
+    return pending
+  }
   if (origin) localEndpoint(origin)
   const server = createServer(async (req, res) => {
     const reply = (status: number, body: unknown) => {
@@ -55,7 +90,15 @@ export function gateway(origin: string, model: string, options?: Options) {
       if (options?.clientToken && req.headers.authorization !== 'Bearer ' + options.clientToken)
         return fail(401, 'Client token required')
       if (req.method === 'GET' && req.url === '/router/policy')
-        return reply(200, ledger.learning.status())
+        return reply(200, {
+          ...ledger.learning.status(),
+          summary:
+            options?.semanticShadow === false
+              ? 'off'
+              : options?.summaryRelease
+                ? ledger.summaryStatus(options.summaryRelease.id)
+                : 'shadow',
+        })
       if (req.method === 'GET' && req.url === '/health')
         return reply(200, { configured: models.length > 0 })
       if (req.method === 'GET' && req.url === '/router/profiles')
@@ -65,6 +108,7 @@ export function gateway(origin: string, model: string, options?: Options) {
             .map((m) => options?.catalog?.apply(m) ?? m)
             .map((m) => ({
               protocol: m.protocol,
+              account: m.account,
               catalog: m.catalog,
               context: m.context,
               kind: m.kind,
@@ -77,6 +121,10 @@ export function gateway(origin: string, model: string, options?: Options) {
                   )
                 : [],
               ...(m.fingerprint ? profile(m, ledger) : {}),
+              summaryScreen:
+                options?.semanticShadow !== false && m.kind === 'local' && m.fingerprint
+                  ? summaryProfile(m, ledger)
+                  : undefined,
               scheduler: m.kind === 'local' && !m.secondary ? options?.scheduler?.status() : undefined,
               due: m.fingerprint
                 ? ledger.score(
@@ -130,7 +178,7 @@ export function gateway(origin: string, model: string, options?: Options) {
         ...options?.policy,
         localOnly: options?.policy.localOnly || session.restricted,
         affinity: session.affinity,
-        noRetry: !!input.tools,
+        noRetry: options?.policy.noRetry || session.tools,
         disableColdTrial:
           options?.policy.disableColdTrial ||
           !!input.stream ||
@@ -142,9 +190,9 @@ export function gateway(origin: string, model: string, options?: Options) {
       res.setHeader('x-request-id', id)
       const task = analyze(input.messages)
       if (input.stream) task.labels = undefined
-      if (input.tools) {
+      if (session.tools) {
         task.shortAnswer = false
-        task.tokens += Buffer.byteLength(JSON.stringify(input.tools))
+        if (input.tools) task.tokens += Buffer.byteLength(JSON.stringify(input.tools))
         task.due = undefined
         task.check = undefined
         task.labels = undefined
@@ -154,7 +202,7 @@ export function gateway(origin: string, model: string, options?: Options) {
         return fail(422, 'Verification requires a supported single-turn non-streaming task')
       const start = performance.now()
       const candidates = models
-        .filter((m) => !m.subscription || Date.now() >= quotaPauseUntil)
+        .filter((m) => !paused(m) && (!policy.localOnly || m.kind === 'local'))
         .filter((m) => !session.tools || m.tools)
         .filter(
           (m) =>
@@ -164,11 +212,27 @@ export function gateway(origin: string, model: string, options?: Options) {
               input.messages.every((v, i) => v.role !== 'system' || i === 0)),
         )
         .map((m) => options?.catalog?.apply(m) ?? m)
-        .map((model) => predict(quote(model, task), task, ledger))
+        .map((m) => ({
+          ...m,
+          maxOutput: outputBudget(
+            m.kind === 'local' && options?.localGeneration
+              ? { ...m, maxOutput: options.localGeneration.maxTokens }
+              : m,
+            task,
+          ),
+        }))
+        .filter((m) => fitsContext(m, task))
+        .map((m) => quote(m, task))
+        .filter(
+          (m) =>
+            policy.budget === undefined ||
+            (m.cost !== undefined && (m.ceiling ?? m.cost) <= policy.budget),
+        )
+        .map((model) => predict(model, task, ledger))
       const locals = candidates.filter((c) => c.kind === 'local' && c.structured)
       await Promise.all(
         locals.map(async (local) => {
-          const load = await slots(local.origin, local.observedRate ?? local.timing?.rate)
+          const load = await currentLoad(local)
           if (res.destroyed) return
           if (load?.busy) {
             policy.disableColdTrial = true
@@ -184,19 +248,15 @@ export function gateway(origin: string, model: string, options?: Options) {
       const local = locals.find((m) => !m.secondary) ?? locals[0]
       let route = plan(candidates, task, policy)
       if (!route) {
-        if (Date.now() < quotaPauseUntil && !policy.localOnly && models.some((m) => m.subscription))
+        if (!policy.localOnly && models.some(paused))
           return fail(429, 'Subscription temporarily rate limited')
         if (policy.deadline !== undefined && plan(candidates, task, { ...policy, deadline: undefined }))
           return fail(504, 'No route fits the deadline')
         return fail(503, 'No eligible route')
       }
       if (route.first.subscription && task.shortAnswer && !input.tools)
-        options?.scheduler?.prioritize(
-          task.due === undefined ? task.family : 'extraction',
-          task.difficulty,
-        )
+        options?.scheduler?.prioritize(capabilityFamily(task), task.difficulty)
       const learnable =
-        !candidates.some((m) => m.subscription) &&
         (task.check !== undefined || (task.due !== undefined && task.difficulty === 2)) &&
         input.messages.length === 1 &&
         !input.stream &&
@@ -209,6 +269,40 @@ export function gateway(origin: string, model: string, options?: Options) {
       let spent = 0
       let last: Outcome = 'error'
       let empty = false
+      const shadow = (active: Route, available: Deployment[], constraints: Policy) =>
+        options?.semanticShadow === false
+          ? undefined
+          : semanticShadow(
+              input.messages,
+              task,
+              { stream: input.stream, tools: session.tools, session: !!session.scope },
+              available,
+              constraints,
+              active,
+            )
+      let semantic = shadow(route, candidates, policy)
+      const release = options?.semanticShadow === false ? undefined : options?.summaryRelease
+      let activated = false
+      if (
+        release &&
+        (['local', 'cloud'] as const).some(
+          (kind) =>
+            models.some((m) => m.kind === kind && !m.secondary && m.fingerprint) &&
+            !models.some(
+              (m) =>
+                m.kind === kind && m.fingerprint === (kind === 'local' ? release.local : release.remote),
+            ),
+        )
+      ) {
+        ledger.suspendSummary(release.id, 'identity')
+      }
+      if (release && semantic?.slice === release.slice && !policy.disableColdTrial) {
+        const candidate = chooseSummary(release, ledger, candidates, task, policy, route)
+        if (candidate) {
+          route = candidate
+          activated = true
+        }
+      }
       const reserve = (route: Route) =>
         ledger.reserve(
           id,
@@ -217,10 +311,22 @@ export function gateway(origin: string, model: string, options?: Options) {
           route.strategy,
           {
             family: task.family,
+            capabilityFamily: capabilityFamily(task),
             need: task.need,
+            billing: candidates.some((m) => m.subscription) ? 'included' : 'standard',
             template: learnable ? (task.check?.key ?? 'invoice-v1') : undefined,
             version,
             shadow: choice?.shadow,
+            semantic: activated
+              ? {
+                  ...semantic,
+                  mode: 'active',
+                  release: release!.id,
+                  reason: 'semantic_local_qualified',
+                  proposed: 'local',
+                  changed: true,
+                }
+              : semantic,
             difficulty: task.difficulty,
             coverage: bucket ? 'value' : task.labels ? 'label' : task.json ? 'syntax' : 'none',
             expectedMicrodollars: route.expected,
@@ -233,48 +339,82 @@ export function gateway(origin: string, model: string, options?: Options) {
             outages: route.first.operations?.outages,
             cutoffSeconds: route.cutoff,
             modelKind: route.first.kind,
+            generationLimits: [route.first.maxOutput, ...(route.second ? [route.second.maxOutput] : [])],
+            scoring: {
+              version: scoringVersion,
+              ...requirements(task),
+              ...assess(route.first, task),
+              recovery: route.second?.recovery,
+              recoveryValue: route.second ? recoveryScore(route.second, task).value : undefined,
+              unknownRecoveryTime: !!route.second && route.second.eta === undefined,
+            },
             quality: route.first.quality,
             samples: route.first.samples ?? 0,
             evidence: route.first.evidence,
             timingSource: route.first.timingSource ?? 'provisional',
             localQueueSeconds: local?.queue,
             fallback: route.second ? 'Quality' : undefined,
-            reason: route.coldTrial
-              ? 'checked_cold_trial'
-              : version !== 'baseline'
-                ? 'paired_replay'
-                : route.strategy === 'Quality'
-                  ? 'complex_task'
-                  : route.strategy === 'Economy'
-                    ? 'verified_history'
-                    : candidates.some((m) => m.subscription) && !policy.localOnly
-                      ? 'subscription_score'
-                      : 'expected_cost_within_time',
+            reason: activated
+              ? 'semantic_local_qualified'
+              : route.coldTrial
+                ? 'checked_cold_trial'
+                : version !== 'baseline'
+                  ? 'paired_replay'
+                  : route.strategy === 'Quality'
+                    ? 'complex_task'
+                    : route.strategy === 'Economy'
+                      ? 'verified_history'
+                      : candidates.some((m) => m.subscription) && !policy.localOnly
+                        ? 'subscription_score'
+                        : 'expected_cost_within_time',
           },
           route.first.subscription || route.second?.subscription ? policy.subscriptionLimit : undefined,
+          activated ? release!.id : undefined,
+          group(route.first.subscription ? route.first : (route.second ?? route.first)),
+          route.first.subscription && route.second?.subscription ? group(route.second) : undefined,
         )
-      if (!reserve(route)) {
-        // A concurrent request can hold the paid fallback budget. Replan once
-        // and still enforce the full cap atomically at reservation time.
-        version = 'baseline'
-        route = plan(
-          candidates.filter((m) => !m.subscription),
-          task,
-          {
-            ...policy,
-            budget: policy.budget === undefined ? undefined : ledger.remaining(policy.budget),
-          },
-        )
-        if (!route || !reserve(route)) return fail(429, 'Budget exhausted')
+      let reserved = reserve(route)
+      // A two-cloud reservation may exceed a shared allowance even when the primary fits.
+      if (!reserved && route.first.subscription && route.second?.subscription) {
+        route = plan(candidates, task, { ...policy, cloudRecovery: false })!
+        reserved = reserve(route)
       }
+      if (!reserved) {
+        const withdrawn = activated && ledger.summaryStatus(release!.id) !== 'active'
+        activated = false
+        // Replan under the remaining budget, dropping each exhausted group once.
+        version = 'baseline'
+        const denied = group(route.first.subscription ? route.first : (route.second ?? route.first))
+        let remainingModels = withdrawn
+          ? candidates
+          : candidates.filter((m) => !m.subscription || group(m) !== denied)
+        const remainingPolicy = {
+          ...policy,
+          cloudRecovery: false,
+          budget: policy.budget === undefined ? undefined : ledger.remaining(policy.budget),
+        }
+        for (;;) {
+          route = plan(remainingModels, task, remainingPolicy)
+          if (!route) return fail(429, 'Budget exhausted')
+          semantic = shadow(route, remainingModels, remainingPolicy)
+          if (reserve(route)) break
+          const deniedModel = route.first.subscription ? route.first : route.second
+          if (!deniedModel?.subscription) return fail(429, 'Budget exhausted')
+          remainingModels = remainingModels.filter(
+            (m) => !m.subscription || group(m) !== group(deniedModel),
+          )
+        }
+      }
+      if (options?.summaryScreen && semantic?.slice) options.scheduler?.requestSummary()
       for (const [index, target] of [route.first, route.second].entries()) {
-        if (index && (input.tools || res.headersSent)) break
+        if (index && (session.tools || res.headersSent)) break
         if (!target || cancel.signal.aborted || res.destroyed) break
         if (
           target.kind === 'cloud' &&
           (policy.localOnly || (session.scope && ledger.session(session.scope)?.restricted))
         ) {
           ledger.learning.observe(version, 'privacy')
+          if (activated) ledger.suspendSummary(release!.id, 'privacy')
           break
         }
         // Discovery can replace or withdraw a deployment while an earlier call runs.
@@ -283,11 +423,18 @@ export function gateway(origin: string, model: string, options?: Options) {
             (m) =>
               m.origin === target.origin &&
               m.model === target.model &&
-              m.fingerprint === target.fingerprint,
+              m.account === target.account &&
+              m.kind === target.kind &&
+              m.fingerprint === target.fingerprint &&
+              fitsContext({ ...(options?.catalog?.apply(m) ?? m), maxOutput: target.maxOutput }, task),
           )
-        if (!available()) break
+        if (paused(target) || !available()) {
+          if (activated) ledger.suspendSummary(release!.id, 'identity')
+          break
+        }
         if (spent + (target.ceiling ?? target.cost ?? 0) > route.reserve) {
           ledger.learning.observe(version, 'budget')
+          if (activated) ledger.suspendSummary(release!.id, 'budget')
           break
         }
         let retryEta = target.eta
@@ -326,7 +473,7 @@ export function gateway(origin: string, model: string, options?: Options) {
                   target.origin,
                   target.model,
                   input.messages,
-                  options!.token!,
+                  connections.get(key(target))!.token,
                   signal,
                   options?.cloudFetch,
                 )
@@ -343,9 +490,9 @@ export function gateway(origin: string, model: string, options?: Options) {
                     target.model,
                     input.messages,
                     signal,
-                    target.kind === 'cloud' ? options?.token : undefined,
+                    target.kind === 'cloud' ? connections.get(key(target))?.token : undefined,
                     target.structured && task.due !== undefined,
-                    target.kind === 'local' ? options?.localGeneration?.maxTokens : undefined,
+                    target.maxOutput,
                     {
                       temperature:
                         target.kind === 'local' ? options?.localGeneration?.temperature : undefined,
@@ -376,7 +523,7 @@ export function gateway(origin: string, model: string, options?: Options) {
                 : validate(task, result.choices[0].message.content)
         } catch (error) {
           if (target.subscription && error instanceof RateLimited) {
-            quotaPauseUntil = Date.now() + 60000
+            pauses.set(group(target), Date.now() + 60000)
           }
           empty = false
           last = cancel.signal.aborted
@@ -402,16 +549,11 @@ export function gateway(origin: string, model: string, options?: Options) {
             plannedFallback: index === 0 ? route.second?.fingerprint : undefined,
             routeMs: Math.round(performance.now() - start),
             ...measure(result, Math.round(performance.now() - sent)),
-            shortFamily:
-              task.shortAnswer && !input.tools
-                ? task.due !== undefined
-                  ? 'extraction'
-                  : task.family
-                : undefined,
+            shortFamily: task.shortAnswer && !session.tools ? capabilityFamily(task) : undefined,
           },
         )
         if (target.kind === 'local' && last === 'invalid' && bucket)
-          options?.scheduler?.prioritize(task.check ? task.family : 'extraction', task.difficulty)
+          options?.scheduler?.prioritize(capabilityFamily(task), task.difficulty)
         if (res.headersSent && last !== 'verified' && last !== 'unknown') {
           ledger.finish(id, spent, cancel.signal.aborted ? 'cancelled' : 'failed')
           return interrupt(res)
@@ -430,11 +572,7 @@ export function gateway(origin: string, model: string, options?: Options) {
       ledger.settle(id, spent, cancel.signal.aborted ? 'cancelled' : 'failed', version, last)
       if (!res.destroyed)
         return fail(
-          last === 'timeout'
-            ? 504
-            : Date.now() < quotaPauseUntil && (route.second ?? route.first).subscription
-              ? 429
-              : 502,
+          last === 'timeout' ? 504 : paused(route.second ?? route.first) ? 429 : 502,
           empty ? 'Empty model response' : 'Generation or validation failed',
         )
     } catch {

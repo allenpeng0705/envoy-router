@@ -1,0 +1,127 @@
+{
+  "model": "inkling-2-mini-sq-20",
+  "suite": "f17e3c27e1489676b2eac4053ec841a9953408642b776fc3e3b9768e5413e0a0",
+  "split": 12,
+  "rows": [
+    {
+      "i": 0,
+      "correct": true,
+      "ms": 627
+    },
+    {
+      "i": 1,
+      "correct": true,
+      "ms": 598
+    },
+    {
+      "i": 2,
+      "correct": true,
+      "ms": 597
+    },
+    {
+      "i": 3,
+      "correct": true,
+      "ms": 603
+    },
+    {
+      "i": 4,
+      "correct": true,
+      "ms": 599
+    },
+    {
+      "i": 5,
+      "correct": true,
+      "ms": 592
+    },
+    {
+      "i": 6,
+      "correct": true,
+      "ms": 485
+    },
+    {
+      "i": 7,
+      "correct": true,
+      "ms": 597
+    },
+    {
+      "i": 8,
+      "correct": true,
+      "ms": 600
+    },
+    {
+      "i": 9,
+      "correct": true,
+      "ms": 556
+    },
+    {
+      "i": 10,
+      "correct": true,
+      "ms": 605
+    },
+    {
+      "i": 11,
+      "correct": true,
+      "ms": 589
+    },
+    {
+      "i": 12,
+      "correct": true,
+      "ms": 604
+    },
+    {
+      "i": 13,
+      "correct": true,
+      "ms": 627
+    },
+    {
+      "i": 14,
+      "correct": true,
+      "ms": 595
+    },
+    {
+      "i": 15,
+      "correct": true,
+      "ms": 607
+    },
+    {
+      "i": 16,
+      "correct": true,
+      "ms": 618
+    },
+    {
+      "i": 17,
+      "correct": true,
+      "ms": 599
+    },
+    {
+      "i": 18,
+      "correct": true,
+      "ms": 597
+    },
+    {
+      "i": 19,
+      "correct": true,
+      "ms": 603
+    },
+    {
+      "i": 20,
+      "correct": true,
+      "ms": 600
+    },
+    {
+      "i": 21,
+      "correct": true,
+      "ms": 577
+    },
+    {
+      "i": 22,
+      "correct": true,
+      "ms": 607
+    },
+    {
+      "i": 23,
+      "correct": true,
+      "ms": 602
+    }
+  ]
+}

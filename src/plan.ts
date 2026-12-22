@@ -1,18 +1,35 @@
+import {
+  assess,
+  requirements,
+  subscriptionScore,
+  recoveryScore,
+  failureProbability,
+  completionTime,
+} from './scoring.ts'
 import { independentCheck, checks, labelOptions } from './checks.ts'
 export type Strategy = 'Economy' | 'Balanced' | 'Quality'
 export type Outcome = 'declined' | 'unknown' | 'verified' | 'invalid' | 'error' | 'timeout' | 'cancelled'
 export type Deployment = {
   kind: 'local' | 'cloud'
   origin: string
+  account?: string
   model: string
   context?: number
+  maxOutput?: number
   revision?: string
   catalog?: { version: number; source: string; asOf: string; context: number }
   protocol?: 'anthropic' | 'deepseek' | 'qwen' | 'openai-compatible'
   fingerprint?: string
   cache?: { change: string; restored: number; loadedAt: number }
   provisional?: boolean
-  operations?: { samples: number; outages: number; retryable: number; p95: Record<string, number> }
+  recovery?: { samples: number; failures: number }
+  operations?: {
+    medianSeconds?: number
+    samples: number
+    outages: number
+    retryable: number
+    p95: Record<string, number>
+  }
   observedRate?: number
   queue?: number
   evidence?: {
@@ -39,6 +56,7 @@ export type Deployment = {
   samples?: number
 }
 export type Policy = {
+  cloudRecovery?: boolean
   disableColdTrial?: boolean
   requireVerified?: boolean
   affinity?: string
@@ -67,6 +85,12 @@ export function estimate(t: Timing) {
 
 // Recognize intent independently of the exact prompts in the validation bank.
 const familyRules: [string, RegExp][] = [
+  [
+    'coding',
+    /\b(?:write|build|create|generate|implement)\b[^.\n]{0,64}\b(?:function|program|script|class|algorithm)\b/i,
+  ],
+  ['reasoning', /\b(?:is|comes) (?:before|after)\b[^?]{0,300}\bwhich\b/i],
+  ['math', /\b(?:add|subtract|divide)\s+\d+|\b\d+\s+(?:packs|groups|boxes)\s+of\s+\d+/i],
   ['redaction', /\b(?:redact|mask|anonymize)\b.{0,60}\b(?:emails?|e-mail|addresses)\b/i],
   ['triage', /\b(?:classify|route|categorize|triage)\b.{0,60}\btickets?\b/i],
   ['transform', /\b(?:convert|transform|normalize)\b.{0,60}\b(?:csv|contact|spreadsheet)\b/i],
@@ -84,7 +108,8 @@ export function analyze(messages: Message[]) {
   const amounts = [...text.matchAll(/\bamount due\s*:\s*\$?(\d+(?:\.\d{1,2})?)(?=\s|$|[.;](?:\s|$))/gi)]
   // Deliberately narrow: only the supported extraction template has an oracle.
   const due =
-    messages.at(-1)?.role === 'user' &&
+    messages.length === 1 &&
+    messages[0].role === 'user' &&
     json &&
     /^return json with the single numeric key due\.\s*(?:subtotal:\s*\$?\d+(?:\.\d{1,2})?\s+)?amount due:\s*\$?\d+(?:\.\d{1,2})?$/i.test(
       text.trim(),
@@ -123,13 +148,35 @@ export function analyze(messages: Message[]) {
               : /\b(?:uppercase|reverse|copy exactly)\b/i.test(text)
                 ? 'instruction'
                 : 'text'))
+  const demanding =
+    !check &&
+    /\b(?:refactor|implement|architect|prove|research)\b|step by step|重构|架构|深入研究/i.test(text)
+  // Derive the operation count from the instruction, never a benchmark ID.
+  const ordering = family === 'reasoning' ? (text.match(/\b(?:before|after)\b/gi)?.length ?? 0) : 0
+  const compound =
+    !check &&
+    ((family === 'instruction' && /\b(?:join|combine)\b/i.test(text)) ||
+      (family === 'coding' && /\b(?:count|filter|divisible|iterate)\b/i.test(text)) ||
+      (family === 'math' && /\bconvert\b.*\d+\s+\w+\s+and\s+\d+/i.test(text)) ||
+      ordering >= 2)
+  const constrained =
+    !check &&
+    ((family === 'instruction' && compound && /\b(?:keep|filter|remove)\b/i.test(text)) ||
+      (family === 'coding' && /\b(?:shortest|longest|optimal|concurrent)\b/i.test(text)) ||
+      (family === 'math' && /\b(?:packs|groups|boxes)\b.*\b(?:remove|subtract|remain)\b/i.test(text)) ||
+      (family === 'reasoning' && ordering > 0 && /\bnot (?:first|last)\b/i.test(text)) ||
+      (json && /\b(?:amount|total)\s+pending\b/i.test(text)))
   const difficulty =
+    constrained ||
+    demanding ||
     amounts.length > 1 ||
     tokens > 4096 ||
     (family === 'reasoning' &&
       /\b(?:logic puzzle|exactly one|deduce|constraints|multi-step)\b/i.test(text))
       ? 3
-      : /subtotal|pending|estimate/i.test(text) || (family === 'continuity' && messages.length >= 7)
+      : compound ||
+          (!check && /subtotal|pending|estimate/i.test(text)) ||
+          (family === 'continuity' && messages.length >= 7)
         ? 2
         : 1
   // Preserve output for reservation and context checks. Short-answer timing is learned separately.
@@ -153,9 +200,7 @@ export function analyze(messages: Message[]) {
             ].includes(family) && /\b(?:only|exactly)\b/i.test(text)) &&
         !/\b(?:explain|implement|essay|detailed|refactor|rewrite|step by step)\b/i.test(text)))
   const need =
-    difficulty === 3 ||
-    (family === 'code_review' && !check) ||
-    /\b(?:refactor|implement|architect|prove|research)\b|step by step|重构|架构|深入研究/i.test(text)
+    difficulty === 3 || (family === 'code_review' && !check)
       ? 'hard'
       : text.length <= 80 && messages.length === 1
         ? 'cheap'
@@ -176,6 +221,9 @@ export function analyze(messages: Message[]) {
   }
 }
 export type Task = ReturnType<typeof analyze>
+export function capabilityFamily({ family }: Task) {
+  return family === 'invoice' || family === 'json' ? 'extraction' : family
+}
 export function validate(t: Task, text: string): Outcome {
   if (!text.trim()) return 'invalid'
   if (t.check) return t.check.expected === text.trim() ? 'verified' : 'invalid'
@@ -223,6 +271,26 @@ export type Route = {
   reserve: number
   eta?: number
 }
+export function outputBudget(m: Deployment, task: Task) {
+  if (m.protocol === 'anthropic' || m.provider === 'openai') return 512
+  return m.maxOutput ?? Math.max(512, Math.min(4096, (m.context ?? 4096) - (task.tokens - 512)))
+}
+export function fitsContext(m: Deployment, task: Task) {
+  const cap = outputBudget(m, task)
+  const limit = m.context ?? 4096
+  return (
+    Number.isSafeInteger(cap) &&
+    cap > 0 &&
+    Number.isSafeInteger(limit) &&
+    task.tokens - 512 + cap <= limit
+  )
+}
+function distinct(a: Deployment, b: Deployment) {
+  return (
+    (a.kind !== b.kind || a.origin !== b.origin || a.model !== b.model || a.account !== b.account) &&
+    (!a.fingerprint || a.fingerprint !== b.fingerprint)
+  )
+}
 export function plan(models: Deployment[], task: Task, p: Policy): Route | undefined {
   const eligible = models
     .map((m) =>
@@ -233,21 +301,68 @@ export function plan(models: Deployment[], task: Task, p: Policy): Route | undef
     .filter(
       (m) =>
         (!p.localOnly || m.kind === 'local') &&
-        (m.context === undefined || m.context >= task.tokens) &&
+        fitsContext(m, task) &&
         (p.deadline === undefined || m.eta === undefined || m.eta <= p.deadline) &&
         (p.budget === undefined || (m.cost !== undefined && (m.ceiling ?? m.cost) <= p.budget)),
     )
-  const qualifying = eligible.filter((m) => (m.quality ?? 0) >= 0.9)
+  const route = selectPrimary(eligible, task, p)
+  if (
+    !route ||
+    route.first.kind !== 'cloud' ||
+    p.noRetry ||
+    p.affinity ||
+    p.disableColdTrial ||
+    (!task.check && task.due === undefined)
+  )
+    return route
+  // A mechanically checked recovery must not change the primary election.
+  const budget = Math.min(p.deadline ?? Infinity, p.softTarget ?? Infinity)
+  const primaryEta = route.first.eta ?? 0
+  const timelyLimit =
+    p.background || p.softTarget !== undefined ? Infinity : Math.max(primaryEta * 2, primaryEta + 5)
+  const recovery = eligible
+    .filter(
+      (m) =>
+        (m.kind === 'local' || (p.cloudRecovery && route.first.subscription && m.subscription)) &&
+        distinct(m, route.first) &&
+        !recoveryScore(m, task).blocked &&
+        m.eta !== undefined &&
+        m.eta > 0 &&
+        m.eta <= timelyLimit &&
+        m.cost === 0 &&
+        (m.ceiling ?? 0) === 0 &&
+        (m.quality ?? 0) >= 0.8 &&
+        (!Number.isFinite(budget) ||
+          (!!m.eta && !!route.first.eta && m.eta + route.first.eta <= budget)),
+    )
+    .sort(
+      (a, b) =>
+        Number(a.kind === 'cloud') - Number(b.kind === 'cloud') ||
+        recoveryScore(b, task).value - recoveryScore(a, task).value ||
+        (a.eta ?? Infinity) - (b.eta ?? Infinity) ||
+        a.origin.localeCompare(b.origin) ||
+        a.model.localeCompare(b.model) ||
+        (a.account ?? '').localeCompare(b.account ?? ''),
+    )[0]
+  if (!recovery) return route
+  const failure = failureProbability(route.first, task)
+  return {
+    ...route,
+    second: recovery,
+    cutoff: p.deadline === undefined ? undefined : p.deadline - recovery.eta!,
+    eta: completionTime(route.first, recovery, failure),
+    p95: route.first.operations?.p95[recovery.fingerprint ?? 'direct'],
+  }
+}
+function selectPrimary(eligible: Deployment[], task: Task, p: Policy): Route | undefined {
+  const scores = new Map(eligible.map((m) => [m, assess(m, task)]))
+  const quality = (m: Deployment) => scores.get(m)!.effective
+  const qualifying = eligible.filter((m) => quality(m) >= 0.9)
   const fastest = Math.min(...(qualifying.length ? qualifying : eligible).map((m) => m.eta ?? Infinity))
   const limit =
     p.background || p.softTarget !== undefined ? Infinity : Math.max(fastest * 2, fastest + 5)
   const smart = eligible.some((m) => m.subscription)
   const timely = eligible.filter((m) => (smart && m.eta === undefined) || (m.eta ?? Infinity) <= limit)
-  const quality = (m: Deployment) => {
-    const ops = m.operations
-    const availability = ops && ops.samples >= 5 ? 1 - ops.outages / (ops.samples + 2) : 1
-    return (m.quality ?? 0.5) * availability
-  }
   const strongest = [...timely].sort((a, b) => quality(b) - quality(a))[0]
   if (!strongest) return
   const plans: Route[] = []
@@ -267,6 +382,8 @@ export function plan(models: Deployment[], task: Task, p: Policy): Route | undef
         ? eligible
             .filter(
               (m) =>
+                distinct(first, m) &&
+                !recoveryScore(m, task).blocked &&
                 m.cost !== undefined &&
                 (m.eta === undefined || m.eta <= limit) &&
                 (m.kind === 'local' ? quality(m) > q : quality(m) >= q),
@@ -289,9 +406,9 @@ export function plan(models: Deployment[], task: Task, p: Policy): Route | undef
       const reserve = initial + (retry?.ceiling ?? retry?.cost ?? 0)
       const cutoff = retry ? slice(retry) : p.deadline
       const ops = first.operations
-      const failure = ops && ops.samples >= 5 ? (ops.retryable + 1) / (ops.samples + 2) : 1 - q
+      const failure = failureProbability(first, task)
       const p95 = ops?.p95[retry?.fingerprint ?? 'direct']
-      const eta = first.eta === undefined ? undefined : first.eta + failure * (retry?.eta ?? 0)
+      const eta = completionTime(first, retry, failure)
       const expected =
         first.cost === undefined ? Infinity : Math.round(first.cost + failure * (retry?.cost ?? 0))
       plans.push({
@@ -308,8 +425,7 @@ export function plan(models: Deployment[], task: Task, p: Policy): Route | undef
   }
   // Like EnvoyHome, apply a task-specific capability floor after eligibility.
   // Included calls compete on quality and time, with local ties for simple work.
-  const [cap, floor] =
-    task.need === 'hard' ? [0.85, 0.8] : task.need === 'cheap' ? [0.4, 0.65] : [0.65, 0.7]
+  const { floor } = requirements(task)
   // Compare bounded requests with the same difficulty band. A default cloud
   // prior should not outweigh strong measurements on a timely local model.
   const demonstrated =
@@ -335,19 +451,39 @@ export function plan(models: Deployment[], task: Task, p: Policy): Route | undef
     )
   const score = (r: Route) => {
     const m = r.first
-    const latency = m.eta === undefined ? 0.6 : 1 / (1 + m.eta / 5)
-    const useFloor = task.need === 'cheap' || (demonstrated && m.subscription && !m.evidence)
-    const accuracy = useFloor ? Math.min(quality(m), floor) : quality(m)
-    return cap * accuracy + (1 - cap) * latency
+    return subscriptionScore(
+      scores.get(m)!,
+      task,
+      task.need === 'cheap' || (demonstrated && !!m.subscription && !m.evidence),
+    )
   }
-  const qualified = smart ? plans.filter((r) => quality(r.first) >= floor) : []
+  const qualified = smart
+    ? plans.filter(({ first }) => {
+        const score = scores.get(first)!
+        // Use the lower bound once enough independently checked attempts exist.
+        // Unmeasured candidates keep their prior and the bounded cold-trial rules.
+        return (
+          (first.evidence && first.evidence.production >= 20
+            ? first.evidence.lower * score.availability
+            : score.effective) >= floor
+        )
+      })
+    : []
   const pool = qualified.length ? qualified : plans
-  const estimateRoute = (r: Route) => r.p95 ?? r.eta ?? Infinity
+  // A missing recovery estimate must never appear as a free retry.
+  // Use a planning allowance only for ranking, keeping reported ETA unknown.
+  const allowance = Math.max(5, ...timely.map((m) => m.eta ?? 0))
+  const estimateRoute = (r: Route) =>
+    r.p95 ??
+    r.eta ??
+    (r.first.eta !== undefined && r.second
+      ? r.first.eta + failureProbability(r.first, task) * allowance
+      : Infinity)
   const bound = p.softTarget ?? limit
   const onTime = pool.filter(
     (r) =>
       estimateRoute(r) <= bound ||
-      (p.softTarget === undefined && r.eta === undefined && r.p95 === undefined),
+      (p.softTarget === undefined && r.first.eta === undefined && r.p95 === undefined),
   )
   const ranked = (onTime.length ? onTime : pool).sort(
     (a, b) =>
@@ -362,11 +498,17 @@ export function plan(models: Deployment[], task: Task, p: Policy): Route | undef
         ? quality(b.first) - quality(a.first)
         : 0) ||
       Number(!!a.first.secondary) - Number(!!b.first.secondary) ||
-      (a.eta ?? Infinity) - (b.eta ?? Infinity) ||
+      (b.second ? recoveryScore(b.second, task).value : 0) -
+        (a.second ? recoveryScore(a.second, task).value : 0) ||
+      estimateRoute(a) - estimateRoute(b) ||
       a.first.kind.localeCompare(b.first.kind) ||
       a.first.origin.localeCompare(b.first.origin) ||
+      a.first.model.localeCompare(b.first.model) ||
+      (a.first.account ?? '').localeCompare(b.first.account ?? '') ||
       (a.second?.kind === 'local' ? 0 : 1) - (b.second?.kind === 'local' ? 0 : 1) ||
-      (a.second?.origin ?? '').localeCompare(b.second?.origin ?? ''),
+      (a.second?.origin ?? '').localeCompare(b.second?.origin ?? '') ||
+      (a.second?.model ?? '').localeCompare(b.second?.model ?? '') ||
+      (a.second?.account ?? '').localeCompare(b.second?.account ?? ''),
   )
   const best = ranked[0]
   if (task.labels && best?.first.kind === 'local' && !p.affinity) {

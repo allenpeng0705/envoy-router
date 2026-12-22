@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync, mkdirSync, readdirSync, renameSync, statfsSync, statSync } from 'node:fs'
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readdirSync, renameSync, statfsSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { spawnSync } from 'node:child_process'
@@ -23,11 +23,17 @@ async function verify(path:string, file:Asset) {
 
 export async function acquire(cache:string, file:Asset) {
   const path = join(cache,file.name)
-  if (existsSync(path)) {
-    await verify(path,file)
-    return path
-  }
   const partial = path+'.part'
+  if (existsSync(path)) {
+    const bytes=statSync(path).size
+    if(bytes>=file.size){
+      await verify(path,file)
+      return path
+    }
+    // An interrupted external download may have used the final name.
+    // Preserve it until the staged file passes the full size and digest checks.
+    if(!existsSync(partial))copyFileSync(path,partial)
+  }
   if (!existsSync(partial) || statSync(partial).size < file.size) {
     console.log('Downloading '+file.name)
     run('curl',['--disable','--fail','--location','--proto','=https','--retry','2',

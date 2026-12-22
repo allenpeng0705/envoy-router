@@ -1,6 +1,7 @@
 import { Learning } from './learning.ts'
 import { DatabaseSync } from 'node:sqlite'
 import type { Strategy, Outcome } from './plan.ts'
+import type { Release } from './summary-release.ts'
 
 // Monetary values are integer microdollars. Running requests retain their
 // maximum liability, even if the process exits before returning a response.
@@ -67,7 +68,9 @@ export class Ledger {
         version !== 6 &&
         version !== 7 &&
         version !== 8 &&
-        version !== 9
+        version !== 9 &&
+        version !== 10 &&
+        version !== 11
       )
         throw Error('Unsupported ledger version')
       if (version === 0 || version === 1)
@@ -127,11 +130,81 @@ export class Ledger {
         DROP INDEX IF EXISTS active_policy;
         CREATE UNIQUE INDEX active_policy ON policies(coalesce(json_extract(parameters,'$.template'),'invoice-v1')) WHERE active=1;
         PRAGMA user_version=9;`)
+      if (Number(version) < 10)
+        db.exec(`
+        CREATE TABLE IF NOT EXISTS summary_releases(
+          id TEXT PRIMARY KEY,local TEXT NOT NULL,remote TEXT NOT NULL,slice TEXT NOT NULL,
+          issued INTEGER NOT NULL,expires INTEGER NOT NULL,window TEXT NOT NULL DEFAULT '',reason TEXT
+        ) STRICT;
+        CREATE UNIQUE INDEX IF NOT EXISTS active_summary ON summary_releases(local,slice) WHERE reason IS NULL;
+        CREATE TRIGGER IF NOT EXISTS summary_observe AFTER INSERT ON attempts
+        WHEN NEW.ordinal=1 AND NEW.kind='local' AND NEW.outcome NOT IN ('declined','cancelled')
+        AND EXISTS(SELECT 1 FROM summary_releases WHERE reason IS NULL AND local=NEW.fingerprint)
+        BEGIN
+          UPDATE summary_releases SET
+            window=substr(window || CASE WHEN NEW.outcome IN ('timeout','invalid','error') THEN '1' ELSE '0' END,-20),
+            reason=CASE WHEN NEW.outcome IN ('timeout','invalid','error') AND instr(substr(window,-19),'1')>0 THEN 'operational_regression' END
+          WHERE reason IS NULL AND local=NEW.fingerprint
+          AND id=(SELECT json_extract(decision,'$.semantic.release') FROM requests WHERE id=NEW.id);
+        END;
+        PRAGMA user_version=10;`)
+      if (Number(version) < 11)
+        db.exec(`
+        CREATE TABLE IF NOT EXISTS snapshots(origin TEXT PRIMARY KEY,model TEXT NOT NULL,context INTEGER,updated INTEGER NOT NULL) STRICT;
+        CREATE TABLE snapshots_v11(origin TEXT NOT NULL,model TEXT NOT NULL,context INTEGER,updated INTEGER NOT NULL,PRIMARY KEY(origin,model)) STRICT;
+        INSERT INTO snapshots_v11 SELECT origin,model,context,updated FROM snapshots;
+        DROP TABLE snapshots;
+        ALTER TABLE snapshots_v11 RENAME TO snapshots;
+        DROP INDEX IF EXISTS active_summary;
+        CREATE UNIQUE INDEX active_summary ON summary_releases(local,remote,slice) WHERE reason IS NULL;
+        PRAGMA user_version=11;`)
       db.exec('COMMIT')
     } catch (error) {
       db.exec('ROLLBACK')
       throw error
     }
+  }
+  admitSummary(r: Release, now = Date.now()) {
+    if (r.issued > now || r.expires <= now) return false
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      const last = this.db
+        .prepare(
+          'SELECT id,reason,issued FROM summary_releases WHERE local=? AND remote=? AND slice=? ORDER BY issued DESC LIMIT 1',
+        )
+        .get(r.local, r.remote, r.slice)
+      let allowed = last?.id === r.id && last.reason === null
+      if (!last || Number(last.issued) < r.issued) {
+        this.db
+          .prepare(
+            "UPDATE summary_releases SET reason='superseded' WHERE local=? AND remote=? AND slice=? AND reason IS NULL",
+          )
+          .run(r.local, r.remote, r.slice)
+        this.db
+          .prepare(
+            'INSERT INTO summary_releases(id,local,remote,slice,issued,expires) VALUES(?,?,?,?,?,?)',
+          )
+          .run(r.id, r.local, r.remote, r.slice, r.issued, r.expires)
+        allowed = true
+      }
+      this.db.exec('COMMIT')
+      return allowed
+    } catch (error) {
+      this.db.exec('ROLLBACK')
+      throw error
+    }
+  }
+  suspendSummary(
+    id: string,
+    reason: 'privacy' | 'budget' | 'severe' | 'integrity' | 'identity' | 'operator',
+  ) {
+    this.db.prepare('UPDATE summary_releases SET reason=? WHERE id=? AND reason IS NULL').run(reason, id)
+  }
+  summaryStatus(id: string) {
+    const row = this.db.prepare('SELECT reason,expires FROM summary_releases WHERE id=?').get(id)
+    return !row
+      ? 'screening'
+      : (row.reason ?? (Number(row.expires) <= Date.now() ? 'expired' : 'active'))
   }
   restrictSession(scope: string) {
     this.db.prepare('UPDATE sessions SET restricted=1 WHERE scope=?').run(scope)
@@ -169,29 +242,58 @@ export class Ledger {
     strategy: Strategy,
     decision?: Record<string, unknown>,
     subscriptionLimit?: number,
+    summaryId?: string,
+    subscriptionGroup = 'default',
+    secondSubscriptionGroup?: string,
   ) {
     if (!Number.isSafeInteger(amount) || amount < 0) throw Error('Invalid reservation')
     const day = subscriptionLimit === undefined ? null : new Date().toISOString().slice(0, 10)
+    const slots =
+      secondSubscriptionGroup === undefined
+        ? [{ g: subscriptionGroup, n: 0 }]
+        : [
+            { g: subscriptionGroup, n: 1 },
+            { g: secondSubscriptionGroup, n: 2 },
+          ]
     const result = this.db
       .prepare(
         `INSERT INTO requests(id,strategy,reserved,decision)
       SELECT ?,?,?,? WHERE (?=0 OR ? IS NULL OR
       (SELECT coalesce(sum(coalesce(spent,reserved)),0) FROM requests)<=? - ?)
-      AND (? IS NULL OR (SELECT count(*) FROM requests r WHERE json_extract(r.decision,'$.subscriptionDay')=?
-        AND (r.state='running' OR EXISTS(SELECT 1 FROM attempts a WHERE a.id=r.id AND a.kind='cloud')))< ?)`,
+      AND (? IS NULL OR NOT EXISTS (
+        SELECT 1 FROM (
+          SELECT json_extract(value,'$.g') AS quota FROM json_each(?)
+          UNION ALL
+          SELECT json_extract(s.value,'$.g') FROM requests r,
+            json_each(coalesce(json_extract(r.decision,'$.subscriptionSlots'),
+              json_array(json_object('g',coalesce(json_extract(r.decision,'$.subscriptionGroup'),'default'),'n',0)))) s
+          WHERE json_extract(r.decision,'$.subscriptionDay')=?
+          AND (r.state='running' OR EXISTS(SELECT 1 FROM attempts a WHERE a.id=r.id AND a.kind='cloud'
+            AND json_extract(s.value,'$.n') IN (0,a.ordinal)))
+        ) GROUP BY quota HAVING count(*)>? AND quota IN (SELECT json_extract(value,'$.g') FROM json_each(?))
+      ))
+      AND (? IS NULL OR EXISTS(SELECT 1 FROM summary_releases WHERE id=? AND reason IS NULL AND expires>?))`,
       )
       .run(
         id,
         strategy,
         amount,
-        JSON.stringify({ ...decision, ...(day ? { subscriptionDay: day } : {}) }),
+        JSON.stringify({
+          ...decision,
+          ...(day ? { subscriptionDay: day, subscriptionGroup, subscriptionSlots: slots } : {}),
+        }),
         amount,
         limit ?? null,
         limit ?? null,
         amount,
         day,
+        JSON.stringify(slots),
         day,
         subscriptionLimit ?? null,
+        JSON.stringify(slots),
+        summaryId ?? null,
+        summaryId ?? null,
+        Date.now(),
       )
     return result.changes === 1
   }
@@ -301,7 +403,7 @@ export class Ledger {
   recent(fp: string, since: number) {
     return this.db
       .prepare(
-        `SELECT measurement FROM attempts WHERE fingerprint=? AND recorded>=? AND measurement IS NOT NULL
+        `SELECT measurement FROM attempts WHERE ordinal=1 AND fingerprint=? AND recorded>=? AND measurement IS NOT NULL
       AND outcome IN ('unknown','verified','invalid') ORDER BY recorded DESC,rowid DESC LIMIT 32`,
       )
       .all(fp, since)
@@ -323,11 +425,19 @@ export class Ledger {
     let outages = 0,
       retryable = 0
     const times = new Map<string, number[]>()
+    const durations: number[] = []
     for (const r of rows) {
       if (r.outcome === 'error' || r.outcome === 'timeout') outages++
       if (['error', 'timeout', 'invalid'].includes(String(r.outcome))) retryable++
-      if (r.state !== 'ok') continue
       const first = JSON.parse(String(r.first)) as Measurement | null
+      if (
+        first &&
+        Number.isFinite(first.ms) &&
+        first.ms > 0 &&
+        ['verified', 'invalid', 'unknown'].includes(String(r.outcome))
+      )
+        durations.push(first.ms)
+      if (r.state !== 'ok') continue
       const last = JSON.parse(String(r.last)) as Measurement | null
       if (!first || !last?.routeMs) continue
       const key = first.plannedFallback ?? 'direct'
@@ -338,15 +448,30 @@ export class Ledger {
     const p95 = Object.fromEntries(
       [...times]
         .filter(([, ms]) => ms.length >= 20)
-        .map(([key, ms]) => [key, ms.sort((a, b) => a - b)[Math.ceil(0.95 * ms.length) - 1] / 1000]),
+        .map(([key, ms]) => {
+          // Input is newest first. A slowdown should not wait for the full
+          // 100-sample window to turn over before affecting admission.
+          const tail = (sample: number[]) =>
+            sample.sort((a, b) => a - b)[Math.ceil(0.95 * sample.length) - 1]
+          const recent = tail(ms.slice(0, 20))
+          return [key, Math.max(recent, tail(ms)) / 1000]
+        }),
     )
-    return { samples: rows.length, outages, retryable, p95 }
+    // Learn completed service time even when providers omit token usage.
+    // Never use the second attempt or a censored timeout as primary duration.
+    durations.sort((a, b) => a - b)
+    const mid = Math.floor(durations.length / 2)
+    const medianSeconds =
+      durations.length >= 5
+        ? (durations[mid] + durations[Math.floor((durations.length - 1) / 2)]) / 2000
+        : undefined
+    return { samples: rows.length, outages, retryable, p95, medianSeconds }
   }
   checkedFailures(fp: string, bucket: string, since: number) {
     return Number(
       this.db
         .prepare(
-          `SELECT count(*) n FROM attempts WHERE fingerprint=? AND kind='local' AND bucket=? AND outcome='invalid' AND recorded>=?`,
+          `SELECT count(*) n FROM attempts WHERE ordinal=1 AND fingerprint=? AND kind='local' AND bucket=? AND outcome='invalid' AND recorded>=?`,
         )
         .get(fp, bucket, since)!.n,
     )
@@ -356,20 +481,36 @@ export class Ledger {
       this.db
         .prepare(
           `SELECT count(*) n FROM attempts a JOIN requests r ON a.id=r.id
-     WHERE a.fingerprint=? AND a.kind='local' AND a.bucket='due-v1' AND a.outcome='invalid' AND a.recorded>=?
+     WHERE a.ordinal=1 AND a.fingerprint=? AND a.kind='local' AND a.bucket='due-v1' AND a.outcome='invalid' AND a.recorded>=?
      AND json_extract(r.decision,'$.family')='invoice' AND json_extract(r.decision,'$.difficulty')=2`,
         )
         .get(fp, since)!.n,
     )
   }
-  evidence(fp: string, bucket: string, since = 0, level?: number) {
+  recovery(fp: string, family: string, level: number, bucket: string | null, now = Date.now()) {
+    // Conditional outcomes inform recovery only. Unknown content is never a correctness label.
+    const rows = this.db
+      .prepare(
+        `SELECT a.outcome FROM attempts a JOIN requests r ON r.id=a.id
+      WHERE a.ordinal=2 AND a.fingerprint=? AND a.recorded>=? AND a.bucket IS ?
+      AND json_extract(r.decision,'$.family')=? AND json_extract(r.decision,'$.difficulty')=?
+      AND r.state IN ('ok','failed') AND a.outcome IN ('verified','invalid','error','timeout','unknown')
+      ORDER BY a.recorded DESC,a.rowid DESC LIMIT 12`,
+      )
+      .all(fp, now - 3600000, bucket, family, level)
+    return {
+      samples: rows.length,
+      failures: rows.filter((r) => ['invalid', 'error', 'timeout'].includes(String(r.outcome))).length,
+    }
+  }
+  evidence(fp: string, bucket: string, since = 0, level?: number, ordinal: 1 | 2 = 1) {
     const row = this.db
       .prepare(
         `SELECT count(*) AS samples, coalesce(sum(outcome='verified'),0) AS passes
       FROM attempts a JOIN requests r ON r.id=a.id WHERE a.fingerprint=? AND a.bucket=? AND coalesce(a.recorded,0)>=? AND a.outcome IN ('verified','invalid')
-      AND (? IS NULL OR json_extract(r.decision,'$.difficulty')=?)`,
+      AND a.ordinal=? AND (? IS NULL OR json_extract(r.decision,'$.difficulty')=?)`,
       )
-      .get(fp, bucket, since, level ?? null, level ?? null)!
+      .get(fp, bucket, since, ordinal, level ?? null, level ?? null)!
     return { samples: Number(row.samples), passes: Number(row.passes) }
   }
   forget(fp: string) {
@@ -382,9 +523,17 @@ export class Ledger {
         )
         .run(fp, fp)
       this.db.prepare('DELETE FROM deployment_keys WHERE fingerprint=?').run(fp)
+      this.db
+        .prepare(
+          "UPDATE requests SET decision=json_remove(decision,'$.semantic.release') WHERE json_extract(decision,'$.semantic.release') IN (SELECT id FROM summary_releases WHERE local=? OR remote=?)",
+        )
+        .run(fp, fp)
+      this.db.prepare('DELETE FROM summary_releases WHERE local=? OR remote=?').run(fp, fp)
       const a = this.db.prepare('DELETE FROM probes WHERE fingerprint=?').run(fp)
       this.db
-        .prepare("UPDATE attempts SET measurement=NULL WHERE json_extract(measurement,'$.plannedFallback')=?")
+        .prepare(
+          "UPDATE attempts SET measurement=NULL WHERE json_extract(measurement,'$.plannedFallback')=?",
+        )
         .run(fp)
       const b = this.db
         .prepare('UPDATE attempts SET fingerprint=NULL,bucket=NULL,measurement=NULL WHERE fingerprint=?')
@@ -401,14 +550,17 @@ export class Ledger {
       .prepare('INSERT OR REPLACE INTO snapshots VALUES(?,?,?,?)')
       .run(origin, model, context ?? null, Date.now())
   }
-  invalidate(origin: string) {
-    this.db.prepare('DELETE FROM snapshots WHERE origin=?').run(origin)
+  invalidate(origin: string, model = '') {
+    this.db
+      .prepare("DELETE FROM snapshots WHERE origin=? AND (?='' OR model=?)")
+      .run(origin, model, model)
   }
-  cached(origin: string) {
-    const row = this.db
-      .prepare('SELECT * FROM snapshots WHERE origin=? AND updated>?')
-      .get(origin, Date.now() - 86400000)
-    if (row)
+  cached(origin: string, model = '') {
+    const rows = this.db
+      .prepare("SELECT * FROM snapshots WHERE origin=? AND updated>? AND (?='' OR model=?) LIMIT 2")
+      .all(origin, Date.now() - 86400000, model, model)
+    const row = rows[0]
+    if (rows.length === 1)
       return {
         model: String(row.model),
         context: row.context === null ? undefined : Number(row.context),

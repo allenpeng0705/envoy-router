@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { arch, cpus, platform, totalmem } from 'node:os'
 import { bank, manifest, quickCases, type Case } from './evaluation.ts'
 import type { Ledger, Probe, Measurement } from './ledger.ts'
-import type { Deployment, Task } from './plan.ts'
+import { capabilityFamily, type Deployment, type Task } from './plan.ts'
 
 const host = [platform(), arch(), cpus()[0]?.model, totalmem()]
 const hour = 3600000
@@ -50,7 +50,9 @@ export function identity(m: Deployment, metadata: Record<string, unknown>) {
             .sort()
             .map((k) => [k, metadata[k]]),
         ])
-  return { fingerprint, provisional: !metadata.revision && !metadata.override }
+  const scoped = m.account ? hash(['account-v1', fingerprint, m.account]) : fingerprint
+  const contract = m.maxOutput === undefined ? scoped : hash(['output-v1', scoped, m.maxOutput])
+  return { fingerprint: contract, provisional: !metadata.revision && !metadata.override }
 }
 
 // Bind only live discoveries. A cached URL alone cannot validate a model revision.
@@ -68,10 +70,10 @@ export function restoreDeployment(m: Deployment, metadata: Record<string, unknow
   m.cache = undefined
   if (m.kind !== 'local' || typeof hardware !== 'string') return
   const change = ledger.bindDeployment(
-    hash(m.origin),
+    hash([m.origin, m.model]),
     m.fingerprint!,
     hardware,
-    hash([m.model, m.context, settings]),
+    hash([m.model, m.context, settings, ...(m.maxOutput === undefined ? [] : [m.maxOutput])]),
   )
   const restored = fresh(m, ledger).filter((r) => r.outcome === 'pass' || r.outcome === 'fail').length
   m.cache = { change, restored, loadedAt: Date.now() }
@@ -195,7 +197,7 @@ function evidence(
       ? []
       : rows.filter((r) => versions.get(r.id)?.family === family && ['pass', 'fail'].includes(r.outcome))
   const band = relevant.filter((r) => versions.get(r.id)?.level === level)
-  const sample = band.length ? band : relevant
+  const sample = band
   const early =
     !rows.some((r) => r.outcome === 'error' && versions.get(r.id)?.family === family) &&
     band.length >= 3 &&
@@ -219,7 +221,7 @@ function evidence(
     production: verified.samples,
     verifiedPasses: verified.passes,
     benchmark: sample.length,
-    source: band.length ? 'band' : sample.length ? 'family' : 'default',
+    source: band.length ? 'band' : 'default',
   }
 }
 function nonnegative(x: unknown): number | undefined {
@@ -300,7 +302,7 @@ function timing(m: Deployment, ledger: Ledger, rows: Probe[], shortFamily?: stri
 export function predict(m: Deployment, task: Task, ledger: Ledger): Deployment {
   if (!m.fingerprint) return m
   const rows = fresh(m, ledger)
-  const family = task.family === 'invoice' || task.family === 'json' ? 'extraction' : task.family
+  const family = capabilityFamily(task)
   const bounded = task.family !== 'code_review' || task.shortAnswer
   const extra = workloadRows(m, ledger).filter((p) => versions.get(p.id)?.family === family)
   const info = evidence(
@@ -318,8 +320,11 @@ export function predict(m: Deployment, task: Task, ledger: Ledger): Deployment {
     ? { rate: stats.rate, queue: 0, prompt: (stats.promptMs ?? 0) / 1000, load: 0, overhead: 0 }
     : undefined
   const speed = m.timing ?? inferred
+  const operations = ledger.operations(m.fingerprint, task.family, task.difficulty, task.need)
+  const observed = !m.timing && !task.shortAnswer ? operations.medianSeconds : undefined
   const duration =
     m.eta ??
+    observed ??
     (!m.timing && stats.shortMs !== undefined
       ? (stats.shortMs + stats.headroomMs) / 1000
       : speed
@@ -329,20 +334,28 @@ export function predict(m: Deployment, task: Task, ledger: Ledger): Deployment {
   const timingSource =
     m.eta !== undefined || m.timing
       ? 'configured'
-      : stats.shortMs !== undefined
-        ? stats.fromLive
-          ? 'foreground'
-          : 'probe'
-        : stats.liveRate
-          ? 'foreground'
-          : stats.rate
-            ? 'probe'
-            : 'provisional'
+      : observed !== undefined
+        ? 'foreground'
+        : stats.shortMs !== undefined
+          ? stats.fromLive
+            ? 'foreground'
+            : 'probe'
+          : stats.liveRate
+            ? 'foreground'
+            : stats.rate
+              ? 'probe'
+              : 'provisional'
   return {
     ...m,
     eta,
     timingSource,
-    operations: ledger.operations(m.fingerprint, task.family, task.difficulty, task.need),
+    recovery: ledger.recovery(
+      m.fingerprint,
+      task.family,
+      task.difficulty,
+      task.check?.key ?? (task.due === undefined ? null : 'due-v1'),
+    ),
+    operations,
     observedRate: stats.rate,
     ...(info.production || info.benchmark
       ? { quality: info.quality, samples: info.production + info.benchmark, evidence: info }

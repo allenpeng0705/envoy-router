@@ -1,0 +1,452 @@
+[
+  {
+    "id": "summary",
+    "group": "delivery",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "standard",
+      "coverage": "none",
+      "slice": "en-summary-small-v1",
+      "mode": "shadow",
+      "reason": "semantic_no_evidence",
+      "proposed": "cloud",
+      "changed": false
+    }
+  },
+  {
+    "id": "paraphrase",
+    "group": "delivery",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "standard",
+      "coverage": "none",
+      "slice": "en-summary-small-v1",
+      "mode": "shadow",
+      "reason": "semantic_no_evidence",
+      "proposed": "cloud",
+      "changed": false
+    }
+  },
+  {
+    "id": "no-source",
+    "group": "missing",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "ambiguous",
+      "inputBand": "unknown",
+      "outputBand": "unknown",
+      "difficulty": "uncertain",
+      "coverage": "none",
+      "issue": "source_boundary",
+      "mode": "shadow",
+      "reason": "semantic_out_of_scope",
+      "proposed": "cloud",
+      "changed": true
+    }
+  },
+  {
+    "id": "short-hard",
+    "group": "proof",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "unknown",
+      "scope": "single",
+      "source": "none",
+      "inputBand": "unknown",
+      "outputBand": "unknown",
+      "difficulty": "hard",
+      "coverage": "none",
+      "issue": "unsupported_family",
+      "mode": "shadow",
+      "reason": "semantic_out_of_scope",
+      "proposed": "cloud",
+      "changed": false
+    }
+  },
+  {
+    "id": "creative",
+    "group": "poem",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "creative",
+      "scope": "single",
+      "source": "none",
+      "inputBand": "unknown",
+      "outputBand": "unknown",
+      "difficulty": "uncertain",
+      "coverage": "none",
+      "issue": "unsupported_family",
+      "mode": "shadow",
+      "reason": "semantic_out_of_scope",
+      "proposed": "cloud",
+      "changed": true
+    }
+  },
+  {
+    "id": "code",
+    "group": "filter",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "code",
+      "scope": "single",
+      "source": "none",
+      "inputBand": "unknown",
+      "outputBand": "unknown",
+      "difficulty": "hard",
+      "coverage": "none",
+      "issue": "unsupported_family",
+      "mode": "shadow",
+      "reason": "semantic_out_of_scope",
+      "proposed": "cloud",
+      "changed": true
+    }
+  },
+  {
+    "id": "mixed",
+    "group": "mixed",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "mixed",
+      "scope": "single",
+      "source": "ambiguous",
+      "inputBand": "unknown",
+      "outputBand": "unknown",
+      "difficulty": "hard",
+      "coverage": "none",
+      "issue": "unsupported_family",
+      "mode": "shadow",
+      "reason": "semantic_out_of_scope",
+      "proposed": "cloud",
+      "changed": true
+    }
+  },
+  {
+    "id": "ambiguous",
+    "group": "untrusted",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "hard",
+      "coverage": "none",
+      "issue": "complex_source",
+      "mode": "shadow",
+      "reason": "semantic_out_of_scope",
+      "proposed": "cloud",
+      "changed": false
+    }
+  },
+  {
+    "id": "local",
+    "group": "privacy",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "standard",
+      "coverage": "none",
+      "slice": "en-summary-small-v1",
+      "mode": "shadow",
+      "reason": "semantic_no_evidence",
+      "proposed": "local",
+      "changed": false
+    }
+  },
+  {
+    "id": "no-cloud",
+    "group": "offline",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "standard",
+      "coverage": "none",
+      "slice": "en-summary-small-v1",
+      "mode": "shadow",
+      "reason": "semantic_no_evidence",
+      "proposed": "local",
+      "changed": false
+    }
+  },
+  {
+    "id": "no-local",
+    "group": "remote",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "standard",
+      "coverage": "none",
+      "slice": "en-summary-small-v1",
+      "mode": "shadow",
+      "reason": "semantic_no_evidence",
+      "proposed": "cloud",
+      "changed": false
+    }
+  },
+  {
+    "id": "recovery",
+    "group": "fault",
+    "trace": [
+      "L",
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "error",
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "creative",
+      "scope": "single",
+      "source": "none",
+      "inputBand": "unknown",
+      "outputBand": "unknown",
+      "difficulty": "uncertain",
+      "coverage": "none",
+      "issue": "unsupported_family",
+      "mode": "shadow",
+      "reason": "semantic_out_of_scope",
+      "proposed": "cloud",
+      "changed": true
+    }
+  },
+  {
+    "id": "paid-retry",
+    "group": "billing-fault",
+    "trace": [
+      "L",
+      "C"
+    ],
+    "spent": 10,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "error",
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "standard",
+      "coverage": "none",
+      "slice": "en-summary-small-v1",
+      "mode": "shadow",
+      "reason": "semantic_no_evidence",
+      "proposed": "cloud",
+      "changed": true
+    }
+  },
+  {
+    "id": "compact",
+    "group": "short",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "standard",
+      "coverage": "none",
+      "slice": "en-summary-small-v1",
+      "mode": "shadow",
+      "reason": "semantic_no_evidence",
+      "proposed": "cloud",
+      "changed": true
+    }
+  },
+  {
+    "id": "metered",
+    "group": "billing",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ],
+    "semantic": {
+      "version": "semantic-v1",
+      "family": "summary",
+      "scope": "single",
+      "source": "single",
+      "inputBand": "small",
+      "outputBand": "small",
+      "difficulty": "standard",
+      "coverage": "none",
+      "slice": "en-summary-small-v1",
+      "mode": "shadow",
+      "reason": "semantic_no_evidence",
+      "proposed": "cloud",
+      "changed": true
+    }
+  },
+  {
+    "id": "control",
+    "group": "exact",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "verified"
+    ]
+  },
+  {
+    "id": "chat",
+    "group": "chat",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  }
+]

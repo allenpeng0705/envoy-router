@@ -28,7 +28,7 @@ for (const engine of Object.keys(profiles)) {
     assert.equal(f.requests.length,4)
     for (const req of f.requests) {
       assert.equal(req.path,'/v1/chat/completions')
-      assert.deepEqual(req.body,{model:'fixture:latest',stream:false,
+      assert.deepEqual(req.body,{model:'fixture:latest',stream:false,max_tokens:4060,
         messages:[{role:'user',content:'Reply with just the word OK.'}]})
       assert.equal(req.token,undefined)
     }

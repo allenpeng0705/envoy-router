@@ -1,0 +1,227 @@
+[
+  {
+    "id": "summary",
+    "group": "delivery",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "paraphrase",
+    "group": "delivery",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "no-source",
+    "group": "missing",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "short-hard",
+    "group": "proof",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "creative",
+    "group": "poem",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "code",
+    "group": "filter",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "mixed",
+    "group": "mixed",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "ambiguous",
+    "group": "untrusted",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "local",
+    "group": "privacy",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "no-cloud",
+    "group": "offline",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "no-local",
+    "group": "remote",
+    "trace": [
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "recovery",
+    "group": "fault",
+    "trace": [
+      "L",
+      "C"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "error",
+      "unknown"
+    ]
+  },
+  {
+    "id": "paid-retry",
+    "group": "billing-fault",
+    "trace": [
+      "L",
+      "C"
+    ],
+    "spent": 10,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "error",
+      "unknown"
+    ]
+  },
+  {
+    "id": "compact",
+    "group": "short",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "metered",
+    "group": "billing",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "control",
+    "group": "exact",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "verified"
+    ]
+  },
+  {
+    "id": "chat",
+    "group": "chat",
+    "trace": [
+      "L"
+    ],
+    "spent": 0,
+    "units": 11,
+    "status": 200,
+    "outcomes": [
+      "unknown"
+    ]
+  }
+]

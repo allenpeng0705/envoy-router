@@ -5,7 +5,7 @@ import { join } from 'node:path'
 // Build a standalone source distribution with its lockfile and offline fixtures.
 // Avoid Node's restriction on running uncompiled TS from inside node_modules.
 const milestone = process.argv[2]
-if (!/^m[1-7]$/.test(milestone)) throw Error('Supply m1 through m7')
+if (!/^m[1-8]$/.test(milestone)) throw Error('Supply m1 through m8')
 const files = [
   'README.md',
   'QuickStart.md',

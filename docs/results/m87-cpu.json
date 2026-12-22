@@ -1,0 +1,169 @@
+[
+  {
+    "id": 1,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "invalid",
+      "verified"
+    ],
+    "firstMs": 138
+  },
+  {
+    "id": 2,
+    "coverage": "value",
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 3,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "invalid",
+      "verified"
+    ],
+    "firstMs": 183
+  },
+  {
+    "id": 4,
+    "coverage": "value",
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 5,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "invalid",
+      "verified"
+    ],
+    "firstMs": 151
+  },
+  {
+    "id": 6,
+    "coverage": "value",
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 7,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "invalid",
+      "verified"
+    ],
+    "firstMs": 157
+  },
+  {
+    "id": 8,
+    "coverage": "value",
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 9,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 298
+  },
+  {
+    "id": 10,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 353
+  },
+  {
+    "id": 11,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "invalid",
+      "verified"
+    ],
+    "firstMs": 197
+  },
+  {
+    "id": 12,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "invalid",
+      "verified"
+    ],
+    "firstMs": 86
+  },
+  {
+    "id": 13,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "verified"
+    ],
+    "firstMs": 96
+  },
+  {
+    "id": 14,
+    "coverage": "value",
+    "reason": "checked_cold_trial",
+    "first": "local",
+    "outcomes": [
+      "invalid",
+      "verified"
+    ],
+    "firstMs": 143
+  },
+  {
+    "id": 15,
+    "coverage": "label",
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 1
+  },
+  {
+    "id": 16,
+    "coverage": "label",
+    "reason": "subscription_score",
+    "first": "cloud",
+    "outcomes": [
+      "unknown"
+    ],
+    "firstMs": 1
+  }
+]

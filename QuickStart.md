@@ -2,16 +2,39 @@
 
 ## Routing controls
 
+### Recovery and timing
+
+Inspect `decision.scoring.recoveryValue` for the reliability score and `decision.scoring.unknownRecoveryTime` for an unmeasured fallback. Missing total ETA means the route lacks a timing estimate. View the [comparison and validation results](docs/results/m88.md) for the trade-offs.
+
+### Optional semantic evaluation
+
+Set `SEMANTIC_SHADOW=0` to skip the shadow descriptor, summary screening and release selection. The default shadow comparison runs locally without additional inference.
+
+### Summary screen preview
+
+Try a single user message such as `Summarize in 64 tokens. <source>The ferry arrived at noon on Monday.</source>`. Inspect `decision.semantic` in the request diagnostics for the proposed model kind, scope and reason. This is a shadow decision. Only the normal route runs.
+
+To test the optional local screen, set `SEMANTIC_SCREEN=1` before starting the gateway with a trusted local deployment and full evaluation enabled. A matching summary request schedules three synthetic documents when idle, subject to its own SEMANTIC_EVAL_LIMIT. Inspect `summaryScreen` in `/router/profiles`. Quick or disabled evaluation skips these probes. Leave the setting unset to avoid additional summary work. The screen never resends your text. Its evidence cannot satisfy `REQUIRE_VERIFIED=1`.
+
+### Semantic evaluation
+
+Run `npm run test:semantic-report -- demo` for a synthetic calibration check, or `npm run test:semantic-report` to see the status of the creative and code tracks. No credentials are required. The [M8.3–5 report](docs/results/m8-release.md) documents the review workflow, activation and rollback controls. No production summary override is approved.
+
+### Checked requests
+
 The router checks supported arrival times, periodic signals, Python index bounds and first or last table matches. For example, try `For a 4-item list, is index -5 valid in Python? Return only yes or no.` Exact formats are listed in [checks.ts](src/checks.ts).
 
 For supported two-label ticket and tool questions, leave automatic local evaluation enabled. The first request can go to your subscription while the router learns from synthetic probes during idle time. A decision with `coverage=label` checks the allowed response format. Its meaning remains unverified. Use `REQUIRE_VERIFIED=1` when only independently checked answers are acceptable. See the [follow-up results](docs/results/bounded-answers.md).
 
 Cold trials are automatic with an eligible local model and included subscription. For supported, independently checkable answers the router can spend up to 1.5 seconds trying local before recovery. Set `COLD_TRIAL=0` to keep ordinary ranking without this extra exploration. Inspect the request decision for `checked_cold_trial` and `cutoffSeconds`. [See the evaluation and limitations](docs/results/cold-unfamiliar.md).
 
-Defaults still allow open-ended requests. Keep the same durable ledger to reuse profiles. Back up the closed ledger before upgrading to schema 9. Restore that backup if downgrading.
+Defaults still allow open-ended requests. Keep the same durable ledger to reuse profiles. Back up the closed ledger before upgrading to schema 11. Restore that backup if downgrading.
 
 - Set `SOFT_TARGET=5` for a five-second preference. `DEADLINE` sets the hard request time limit in seconds.
 - Set `REQUIRE_VERIFIED=1` to accept only supported single-user, non-streaming requests without tools. Unsupported tasks return HTTP 422 before inference. Try `Calculate 23 + 17. Integer only.` or `Return JSON with the single numeric key due. Amount due: $23.50`.
+- Unknown context defaults to a 4096-unit planning limit. If long inputs have no eligible route, set LOCAL_CONTEXT, SECONDARY_CONTEXT or REMOTE_CONTEXT to a confirmed runtime limit.
+- Compatible adapters default to the remaining estimated window up to 4096 output tokens and require room for at least 512. Set LOCAL_MAX_OUTPUT, SECONDARY_MAX_OUTPUT or REMOTE_MAX_OUTPUT to request a specific positive cap. Native Anthropic and direct OpenAI use 512. A route must fit the requested cap. A truncated answer fails validation.
+- A checked cloud failure can retry once on a timely, qualified free local model. See [recovery limits](docs/alignment-review.md).
 - Inspect `/router/profiles` for protocol, context and metadata source. Optionally point `CATALOG_FILE` to a trusted local JSON file like the following. Increase version on each replacement.
 
 ```json
@@ -24,7 +47,7 @@ For private HTTPS connections use the authorized billing and client-token settin
 
 ## Getting started
 
-Run commands from the repository root. M3 routes text chat through up to two external local engines and one optional remote endpoint. Paid OpenAI access is disabled by default. The TypeScript service runs on Node.js 24.12+ with npm. Python 3 is optional for the example client. No Python packages or cloud credentials are needed.
+Run commands from the repository root. The gateway routes chat through up to two local model slots and optional remote deployments. Paid OpenAI access is disabled by default. The TypeScript service runs on Node.js 24.12+ with npm. Python 3 is optional for the example client. No Python packages or cloud credentials are needed.
 
 ## One local model and one cloud subscription
 
@@ -62,6 +85,28 @@ npm run validate -- ollama http://127.0.0.1:11434 MODEL_ID
 To use the results for local routing, set LEDGER_PATH to the same persistent database as the gateway and append --record to a local command. Keep the same URL, context and revision. Results appear under workload in GET /router/profiles and contribute to matching capability scores. A provisional fingerprint expires after one hour. The standard reference suite and production counts stay separate.
 
 For a standalone Windows x64 Ollama CPU test, npm run validate:ollama downloads the pinned archive and Qwen GGUF into the development cache if needed. Allow several GB for extraction. Results are written to dist/workload-ollama.json.
+
+### Additional included accounts
+
+Skip this section for one subscription. For extra included models, point `REMOTE_REGISTRY` at a trusted local JSON file before running `npm run start:subscription`. Each entry is an authorized destination for user prompts. The router reads the file at startup. Protect it against changes by other users.
+
+```json
+[
+  {"url":"https://provider.example/v1","model":"team-model","account":"TEAM","group":"team","context":8192,"eta":2}
+]
+```
+
+Replace the example URL and model. Supply the key through the process environment variable `ENVOY_REMOTE_TEAM_TOKEN`. Use `ENVOY_REMOTE_TEAM_REVISION` to identify an updated deployment. Keep credentials outside the JSON. Use a stable uppercase account ID and a lowercase quota group. Multiple models on the same account use the same ID and group. The primary account uses group `default`. Use a new account ID when switching accounts. Optional `eta` is in seconds, `quality` is between 0 and 1 and `maxOutput` is a positive token count.
+
+`REMOTE_DAILY_CALLS` applies independently to each group. Models in the same group share the limit and throttle cooldown. Set `CLOUD_RECOVERY=1` to allow a second included provider for a checked single-turn request when a suitable local recovery is unavailable. Both candidate calls must fit the allowance. Leave this off to avoid sending the same request to two cloud providers. A second attempt never follows a provider refusal. See the [M8.7 results](docs/results/m87.md).
+
+### Additional metered accounts
+
+For fixed-price HTTPS deployments, use the metered setup with ordinary npm start. Set `ALLOW_PRIVATE_HTTPS=1`, `REMOTE_BILLING=metered`, a positive `BUDGET`, a positive `REMOTE_COST`, a persistent `LEDGER_PATH` and a separate `ENVOY_CLIENT_TOKEN`. Configure the primary REMOTE_URL, REMOTE_TOKEN and REMOTE_MODEL. Supply REMOTE_REGISTRY as above, adding a positive integer `cost` in microdollars to each entry. For example, `"cost":125` reserves and charges 125 microdollars per dispatch. This is a configured fixed cost. It cannot enforce a provider's variable token bill.
+
+Use one billing mode per registry. Included entries must omit cost. Metered entries share the global budget and cannot trigger cloud-to-cloud recovery.
+
+### Live comparison
 
 For an intentional live comparison using an included subscription, run the following in a separate PowerShell terminal. This consumes up to 24 provider requests. The gateway does not run the comparison automatically.
 
@@ -107,7 +152,7 @@ Use curl.exe in Windows PowerShell if curl resolves to an alias.
 
 Start your local engine, then run npm start. The gateway checks 127.0.0.1 ports 8080 and 11434 for a single model and reads optional llama.cpp properties. If both endpoints qualify, specify LOCAL_URL. Specify LOCAL_MODEL as well if the server lists several models. Discovery refreshes every 30 seconds. Restart to change explicit settings. AUTO_DISCOVER=0 disables default probes.
 
-Use trusted servers only. LOCAL_ONLY=1 disables the secondary endpoint, including OpenAI. A local process may still forward requests independently.
+Use trusted servers only. LOCAL_ONLY=1 excludes cloud routes, including OpenAI. A second local model remains eligible. A local process may still forward requests independently.
 
 ## Connect a real local model
 
@@ -203,7 +248,7 @@ Run npm run test:policy for an isolated synthetic rejection, promotion and rollb
 
 ## M3 routing and sessions
 
-For a second local model, start another compatible engine on a different loopback port. This example keeps all inference local. The secondary must advertise a model through /v1/models. Set SECONDARY_MODEL when its listing has multiple IDs.
+For a second local model, use another loopback port or set LOCAL_URL and SECONDARY_URL to the same server with distinct explicit LOCAL_MODEL and SECONDARY_MODEL values. This example keeps all inference local. The secondary must advertise a model through /v1/models. Set SECONDARY_MODEL when its listing has multiple IDs.
 
 ~~~powershell
 $env:LOCAL_ONLY = "1"
@@ -212,7 +257,7 @@ $env:SECONDARY_URL = "http://127.0.0.1:8081"
 npm start
 ~~~
 
-The registry refreshes every 30 seconds. The secondary starts with a provisional quality of 0.90 and can use SECONDARY_QUALITY, SECONDARY_COST, SECONDARY_CONTEXT, SECONDARY_REVISION and the same timing settings as the primary. Only the primary runs background evaluation. A stronger eligible local model can recover a failed request within the two-attempt limit.
+The registry refreshes every 30 seconds. The secondary starts with a provisional quality of 0.90 and can use SECONDARY_QUALITY, SECONDARY_COST, SECONDARY_CONTEXT, SECONDARY_REVISION and the same timing settings as the primary. Both trusted local slots share a single background probe limit and take turns. Optional summary screening targets the primary. A stronger eligible local model can recover a failed request within the two-attempt limit.
 
 Send this body to POST /v1/chat/completions to start a local conversation. Choose a fresh session ID for each new conversation.
 
@@ -255,11 +300,12 @@ Look for counts, cases, scheduler status, scores by family and difficulty, and t
 | --- | --- | --- |
 | LOCAL_EVAL | auto | Automatically profile recognized llama.cpp deployments and local Ollama tags on 11434. Use off to disable probes, quick for the ten-case screen, or full for the complete supported suite on a trusted local endpoint. |
 | EVAL_IDLE_MS | 150 during full startup, then 3000 | Quiet period in milliseconds before starting or resuming after foreground traffic. An explicit value overrides both phases. Quick mode defaults to 3000. |
-| EVAL_LIMIT | 105 | Maximum background dispatches per process per hour, including interrupted probes |
+| EVAL_LIMIT | 105 | Maximum ordinary capability probes per process per hour, including interrupted probes |
+| SEMANTIC_EVAL_LIMIT | 3 | Separate hourly allowance for optional summary probes, including interrupted probes. Zero disables these probes. |
 
 The initial focus is ticket triage. A short request routed to the subscription can redirect the next probes to its family. Check scheduler.startupRemaining and scores in /router/profiles. See the [cold-start measurement](docs/results/startup.md) for the early routing rules. Only synthetic prompts are sent for evaluation. A continuous stream of requests can delay the screen. Check /router/profiles before comparing a new deployment with a profiled one.
 
-For Strata or another generic server, verify that the selected model runs locally before explicitly setting LOCAL_EVAL=quick or full. A generic loopback proxy may itself forward requests elsewhere. Only the primary local deployment is eligible for probes. There is no evaluation fallback. Disabling new probes keeps existing evidence available.
+For Strata or another generic server, verify that the selected model runs locally before explicitly setting LOCAL_EVAL=quick or full. A generic loopback proxy may itself forward requests elsewhere. These trust settings apply to both local deployments. There is no evaluation fallback. Disabling new probes keeps existing evidence available.
 
 ### Reusing local profiles
 

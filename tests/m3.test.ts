@@ -277,7 +277,7 @@ test('tools never reserve a retry and unsupported tool endpoints are filtered', 
     ...payload,
     workspace: 'w',
     session: 's',
-    tools: [{ type: 'function', function: { name: 'save' } }],
+    tools: [{ type: 'function' as const, function: { name: 'save' } }],
   }
   assert.equal((await post(base, input)).status, 503)
   assert.equal(n, 0)
@@ -286,6 +286,22 @@ test('tools never reserve a retry and unsupported tool endpoints are filtered', 
   assert.equal(result.status, 502)
   assert.equal(n, 1)
   assert.equal(ledger.read(result.headers.get('x-request-id')!)?.reserved, 0)
+  const session = turn(input, ledger)!
+  const answer = {
+    role: 'assistant',
+    content: '',
+    tool_calls: [{ id: 'call', type: 'function' as const, function: { name: 'save', arguments: '{}' } }],
+  }
+  assert.ok(session.accept(answer))
+  session.commit(answer, 'x')
+  const follow = await post(base, {
+    ...input,
+    tools: undefined,
+    messages: [...input.messages, answer, { role: 'tool', tool_call_id: 'call', content: 'done' }],
+  })
+  assert.equal(follow.status, 502)
+  assert.equal(n, 2)
+  assert.equal(ledger.read(follow.headers.get('x-request-id')!)?.reserved, 0)
 })
 
 test('revoking session access persists even when no subsequent request succeeds', (t) => {

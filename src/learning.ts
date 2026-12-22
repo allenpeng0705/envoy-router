@@ -67,11 +67,11 @@ function predict(model: Predictor, models: Deployment[], task: Task, policy: Pol
     policy.affinity ||
     policy.localOnly ||
     policy.noRetry ||
-    models.length !== 2 ||
+    models.some((m) => m.subscription) ||
     base.first.kind !== 'cloud'
   )
     return base
-  const m = models.find((m) => m.kind === 'local')
+  const m = models.find((m) => m.kind === 'local' && m.fingerprint === model.local)
   if (
     !m ||
     m.provisional ||
@@ -199,6 +199,7 @@ export class Learning {
  (SELECT a.outcome FROM attempts a JOIN requests r ON a.id=r.id
  WHERE fingerprint=? AND a.kind='local' AND a.bucket=? AND a.ordinal=1
  AND a.outcome IN ('verified','invalid') AND a.recorded<? AND r.state IN ('ok','failed')
+ AND coalesce(json_extract(decision,'$.billing'),'standard')='standard'
  AND json_extract(decision,'$.template')=? AND json_extract(decision,'$.difficulty')=?
  ORDER BY a.recorded DESC,a.rowid DESC LIMIT 200)`,
       )
@@ -293,6 +294,9 @@ export class Learning {
     return report
   }
   choose(models: Deployment[], task: Task, policy: Policy, base: Route) {
+    // The old paired model optimizes per-call expense. Included accounts use
+    // observed quality, availability and time instead of synthetic savings.
+    if (models.some((m) => m.subscription)) return { route: base, version: 'baseline' }
     const template = task.check?.key ?? 'invoice-v1'
     const active = this.db
       .prepare(
@@ -303,8 +307,9 @@ export class Learning {
       const route = predict(JSON.parse(String(active.parameters)), models, task, policy, base)
       if (route !== base) return { route, version: String(active.version), shadow: base.first.kind }
     }
-    const l = models.find((m) => m.kind === 'local'),
-      r = models.find((m) => m.kind === 'cloud')
+    const ordered = [...models].sort((a, b) => (a.fingerprint ?? '').localeCompare(b.fingerprint ?? ''))
+    const l = base.first.kind === 'local' ? base.first : ordered.find((m) => m.kind === 'local'),
+      r = base.first.kind === 'cloud' ? base.first : ordered.find((m) => m.kind === 'cloud')
     if (l?.fingerprint && r?.fingerprint && l.cost !== undefined && r.cost !== undefined) {
       const t = this.training(l.fingerprint, Date.now() + 1, template)
       if (t.n >= gates.minTrain) {

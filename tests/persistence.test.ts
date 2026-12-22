@@ -109,8 +109,32 @@ test('v7 migration preserves spending and prior history', () => {
     Ledger.migrate(db)
     assert.equal(db.prepare("SELECT spent FROM requests WHERE id='old'").get()?.spent, 35)
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM probes').get()?.n, 1)
-    assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 9)
+    assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 11)
   } finally {
     db.close()
+  }
+})
+
+test('schema 10 snapshots survive a shared-endpoint upgrade and restart', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'envoy-upgrade-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const file = join(dir, 'history.db')
+  new Ledger(file).close()
+  const raw = new DatabaseSync(file)
+  raw.exec(
+    'DROP TABLE snapshots; CREATE TABLE snapshots(origin TEXT PRIMARY KEY,model TEXT NOT NULL,context INTEGER,updated INTEGER NOT NULL) STRICT; PRAGMA user_version=10',
+  )
+  raw.prepare("INSERT INTO snapshots VALUES('local','A',4096,?)").run(Date.now())
+  raw.close()
+  const upgraded = new Ledger(file)
+  upgraded.remember('local', 'B', 8192)
+  upgraded.close()
+  const restored = new Ledger(file)
+  try {
+    assert.equal(restored.cached('local', 'A')?.context, 4096)
+    assert.equal(restored.cached('local', 'B')?.context, 8192)
+    assert.equal(restored.cached('local'), undefined)
+  } finally {
+    restored.close()
   }
 })

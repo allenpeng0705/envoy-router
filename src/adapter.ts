@@ -120,6 +120,9 @@ export async function generate(
   const result = await res.json()
   const answer = result?.choices?.[0]?.message
   if (answer?.function_call || (answer?.tool_calls && !extras.tools)) throw new ProviderDeclined()
+  // Strata may include provider-only reasoning beside an ordinary tool call.
+  // Remove only that metadata before validating and committing the turn.
+  if (extras.tools && answer?.tool_calls) delete answer.reasoning_content
   if (
     !refused(result) &&
     !(extras.tools && result?.choices?.[0]?.message?.tool_calls) &&

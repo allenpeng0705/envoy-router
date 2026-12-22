@@ -1,5 +1,17 @@
 # envoy-router
 
+See the [current milestone assessment](docs/implementation-plan.md#milestone-assessment-after-m88) for implementation status, remaining validation and the recommended next step.
+
+**[M8.8 routing corrections and validation](docs/results/m88.md)** covers recovery reliability, latency estimates, metered accounts, separate evaluation allowances and live llama.cpp and Strata checks.
+
+**[M8.7 hardening and validation](docs/results/m87.md)** covers recovery history, profile isolation, checked confidence, additional subscription accounts and optional semantic evaluation. See the [QuickStart](QuickStart.md#additional-included-accounts).
+
+**[M8.6 alignment review](docs/alignment-review.md)** covers shared endpoints, output limits, separate recovery evidence and checked cloud-to-local fallback. Back up the closed ledger before upgrading to schema 11.
+
+**[M8.3–5 development report](docs/results/m8-release.md)** — Summary calibration, guarded rollback and offline creative and code evaluations are available. No production override or code runner is approved.
+
+**[M8 shadow evaluation](docs/results/m8-shadow.md)** — The router now records what it would choose for open-ended requests without calling another provider. The optional [summary screen](QuickStart.md#summary-screen-preview) runs synthetic local probes. Both features leave production model selection unchanged.
+
 **[Cold-start routing on 16 tasks](docs/results/bounded-answers.md)** — With empty history, Strata completed 14 requests locally and the 0.8B CPU model completed three. After three successful background probes per family, Strata also handled the two label choices in a separate test. Both experiments used a simulated subscription endpoint.
 
 **[M5–M7 validation](docs/results/m5-m7.md)** — The profiled router passed 24/24 checks locally. With no profile it chose cloud on all 24 and passed 17. Keep automatic local evaluation enabled and persist the ledger across restarts. See [routing controls](QuickStart.md#routing-controls).

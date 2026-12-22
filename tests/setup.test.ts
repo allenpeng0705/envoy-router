@@ -60,9 +60,13 @@ test('release pins and offline cache integrity',async t=>{
   t.after(()=>rmSync(cache,{recursive:true,force:true}))
   const f = {name:'test',url:'',size:3,sha256:'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'}
   const path = join(cache,f.name)
+  writeFileSync(path,'ab')
   writeFileSync(path+'.part','abc')
   assert.equal(await acquire(cache,f),path)
   assert.equal(await acquire(cache,f),path)
+  writeFileSync(path,'ab')
+  writeFileSync(path+'.part','bad')
+  await assert.rejects(acquire(cache,f),/SHA256/)
   writeFileSync(path,'xyz')
   await assert.rejects(acquire(cache,f),/SHA256/)
 })

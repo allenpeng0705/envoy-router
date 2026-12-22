@@ -1,0 +1,63 @@
+{
+  "synthetic": true,
+  "mode": "shadow",
+  "eligible": false,
+  "groups": 250,
+  "changed": 200,
+  "losses": 0,
+  "gains": 0,
+  "successLower": 0.9817246596448638,
+  "lossUpper": 0.018275340355136227,
+  "savings": 0.8,
+  "intervals": {
+    "p95Ratio": [
+      1,
+      1
+    ],
+    "savings": [
+      0.748,
+      0.844
+    ]
+  },
+  "blockers": [],
+  "baseline": {
+    "completed": 250,
+    "wrong": 0,
+    "unresolved": 0,
+    "late": 0,
+    "p50": 1000,
+    "p95": 1000,
+    "total": 250,
+    "perSuccess": 1
+  },
+  "candidate": {
+    "completed": 250,
+    "wrong": 0,
+    "unresolved": 0,
+    "late": 0,
+    "p50": 800,
+    "p95": 1000,
+    "total": 50,
+    "perSuccess": 0.2
+  },
+  "local": {
+    "completed": 250,
+    "wrong": 0,
+    "unresolved": 0,
+    "late": 0,
+    "p50": 800,
+    "p95": 800,
+    "total": 0,
+    "perSuccess": 0
+  },
+  "cloud": {
+    "completed": 250,
+    "wrong": 0,
+    "unresolved": 0,
+    "late": 0,
+    "p50": 1000,
+    "p95": 1000,
+    "total": 250,
+    "perSuccess": 1
+  }
+}

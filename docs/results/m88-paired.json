@@ -1,0 +1,112 @@
+{
+  "suite": "f17e3c27e1489676b2eac4053ec841a9953408642b776fc3e3b9768e5413e0a0",
+  "split": 12,
+  "individual": [
+    {
+      "model": "m1-pinned",
+      "correct": 5
+    },
+    {
+      "model": "inkling-2-mini-sq-20",
+      "correct": 12
+    }
+  ],
+  "rows": [
+    {
+      "i": 12,
+      "family": "math",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 604
+    },
+    {
+      "i": 13,
+      "family": "instruction",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 627
+    },
+    {
+      "i": 14,
+      "family": "retrieval",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 595
+    },
+    {
+      "i": 15,
+      "family": "math",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 607
+    },
+    {
+      "i": 16,
+      "family": "instruction",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 618
+    },
+    {
+      "i": 17,
+      "family": "retrieval",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 599
+    },
+    {
+      "i": 18,
+      "family": "math",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 597
+    },
+    {
+      "i": 19,
+      "family": "instruction",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 603
+    },
+    {
+      "i": 20,
+      "family": "retrieval",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 600
+    },
+    {
+      "i": 21,
+      "family": "math",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 577
+    },
+    {
+      "i": 22,
+      "family": "instruction",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 607
+    },
+    {
+      "i": 23,
+      "family": "retrieval",
+      "primary": "inkling-2-mini-sq-20",
+      "correct": true,
+      "retry": false,
+      "ms": 602
+    }
+  ]
+}

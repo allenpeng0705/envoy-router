@@ -1,0 +1,39 @@
+{
+  "model": "inkling-2-mini-sq-20",
+  "suite": "6e17b4c0002f7e992085f59bcce44dc2583f479e2868475835823ca02719f2db",
+  "results": [
+    {
+      "id": "winter",
+      "ms": 1490,
+      "checks": {
+        "lines": true,
+        "phrase": true,
+        "exclusion": true
+      },
+      "compliant": true,
+      "quality": "unknown"
+    },
+    {
+      "id": "harbor",
+      "ms": 1484,
+      "checks": {
+        "lines": true,
+        "phrase": true,
+        "exclusion": true
+      },
+      "compliant": false,
+      "quality": "unknown"
+    },
+    {
+      "id": "garden",
+      "ms": 1263,
+      "checks": {
+        "lines": true,
+        "phrase": true,
+        "exclusion": true
+      },
+      "compliant": true,
+      "quality": "unknown"
+    }
+  ]
+}

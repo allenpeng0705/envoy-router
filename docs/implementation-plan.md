@@ -1,6 +1,73 @@
 # Envoy Router implementation plan
 
-**Current assessment** — See [M0–M7 evidence and open checks](results/m5-m7.md). The [original review](implementation-review.md) is retained for reproduction.
+## Milestone assessment after M8.8
+
+**Recommendation** — Keep M8.8 as the baseline for M9.0. Start with versioned history and replay in shadow mode. Keep semantic overrides disabled.
+
+Alignment measures how well each milestone supports autonomous routing today. **Aligned** means the intended role is implemented. **Largely aligned** means the main behavior works within a narrower scope. **Partial** means a core adaptive capability is still missing. The last column tracks validation separately.
+
+| Milestone | Alignment | Implemented today | Validation still needed |
+| --- | --- | --- | --- |
+| M1 — Gateway and routing | Aligned | Recovery ranking uses observed reliability. One primary outage no longer vetoes a proven fallback. Unmeasured retry time stays unknown. | Replicate recovery performance under live provider failures. |
+| M2 — Capability evaluation | Largely aligned | The analyzer matches all 120 bank entries by family and difficulty. The three levels remain heuristic. | Test unfamiliar tasks and model changes against independently calibrated difficulty levels. Coding execution remains unsupported. |
+| M3 — Streaming, sessions and tools | Aligned | llama.cpp and Strata passed live streaming, follow-up and synthetic client tool turns. | Complete the Ollama compatibility matrix. The archive download is incomplete. |
+| M4 — Historical learning | Partial | Delivery reliability and timing adapt beyond templates. Correctness learning still depends on supported checks, and promoted policies remain narrowly scoped. | Verify learning on independent, time-separated production outcomes across deployments. |
+| M5 — Correctness and performance | Largely aligned | Scoring incorporates availability, confidence and latency. Recent slowdowns affect tail estimates. Some thresholds remain fixed. | Repeat the controlled comparisons on unseen live workloads and measure accuracy against latency. |
+| M6 — Metadata and providers | Largely aligned | Two local slots share evaluation. Multiple remote accounts support one billing mode per registry, either included or fixed-price metered. | Verify live provider contracts, account isolation and billing reconciliation. |
+| M7 — Deterministic validation | Aligned | Verified values inform learning. Format-only responses stay unlabeled. Paired local replay passed 12 of 12 held-out synthetic cases. | Validate gains over independent production baselines before promotion. |
+| M8 — Semantic evaluation | Aligned | Optional screening has a separate allowance. Normal routing requires no judge call. No production override is approved. | Require independent semantic grades before activation. Creative and code gates remain open. |
+
+The [M8.8 report](results/m88.md) records the live, simulated and replay evidence. See the [M8.6 review](alignment-review.md), [earlier milestone evidence](results/m5-m7.md) and [original review](implementation-review.md) for historical comparisons.
+
+## M8.6 — Align the current router
+
+- [x] Separate model snapshots, deployment bindings, release pairs and primary versus recovery evidence.
+- [x] Align output budgets, recheck fallback capacity, isolate subscription groups and test checked cloud-to-local recovery.
+- [x] Record [runtime behavior and remaining M9 work](alignment-review.md). Keep semantic overrides disabled.
+
+## M8.7 — Milestone hardening
+
+- [x] M1–M2 Apply recovery reliability, isolate output caps and require matching difficulty evidence.
+- [x] M3 Preserve tool history restrictions across follow-up turns.
+- [x] M4–M5 Apply general delivery history and checked confidence in the baseline scorer. Keep metered replay scoped.
+- [x] M6 Register additional included accounts, reserve cloud recovery atomically and rotate trusted local probes.
+- [x] M7–M8 Limit invoice verification to isolated turns and support disabling semantic processing.
+- [x] Exercise the offline regressions and pinned CPU workload. [Results and limitations](results/m87.md).
+- [ ] Complete independent live engine, provider, tail-latency and semantic validation before expanding claims.
+
+## M8.8 — Recovery, evidence and evaluation budgets
+
+- [x] Score recovery reliability continuously, preserve unknown ETA and respond to changes in tail latency.
+- [x] Check all probe bands, add family timing for unverified tasks, separate semantic probe allowances and extend the metered registry.
+- [x] Verify streaming, session continuity and tool turns on llama.cpp and Strata. Exercise paired local history and the previous planner in [controlled comparisons](results/m88.md).
+- [ ] Finish the independent live and production checks below. Keep the semantic release gate closed.
+
+## M9 — Adaptive capability and difficulty scoring (proposed)
+
+Follow the [scoring, context and recovery design](adaptive-scoring.md). Preserve M8 evidence requirements.
+
+The [pre-implementation review](m9-review.md) records current limitations, migration order and release-blocking tests. Freeze identity and evidence semantics before tuning score weights.
+
+- [ ] M9.0 Implement the [history and scorer contracts](scoring-data.md). Freeze versioned features, separate predictions from labels and test replay, retention, deletion and scorer fallback before dispatch changes.
+- [ ] M9.1–3 Extend the included-account registry, define shared difficulty ladders, bounded feature extraction and shadow request scoring. Preserve existing setup defaults.
+- [ ] M9.4–6 Build deployment-specific capability estimates, adaptive margins and evidence updates for both local and cloud models.
+- [ ] M9.7 Validate provider token estimates and latency limits, validate metered account budgets under concurrency and verify all four recovery directions across live engines.
+- [ ] M9.8 Exercise upgrades, downgrades, cloud swaps, drift and compatible profile restoration.
+- [ ] M9.9 Compare changed decisions against independent paired outcomes. Benchmark 1–64 deployments and compare shortlisting with exhaustive route selection before activation.
+
+## M8 — Open-ended routing (in development)
+
+Follow the [design and acceptance criteria](open-ended-routing.md). Start in shadow mode. M8 does not close the outstanding M5–M7 validation items.
+
+- [x] M8.1 Freeze the baseline, classify semantic tasks locally and compare shadow decisions with identical actual dispatch traces. [17-case replay](results/m8-shadow.json).
+- [x] M8.2 Build source-grouped summary fixtures, independent grading rubrics, interruptible screens and persistent versioned profiles. [Local screen results](results/m8-shadow.md).
+- [x] M8.3a Add offline paired metrics, leakage checks, exact quality bounds and paired bootstrap intervals. This stage cannot activate a policy.
+- [x] M8.3b Add independent reviewer aggregation, deployment-specific calibration, artifact validation and weak, slow, shifted and expired fixtures. [Evidence](results/m8-release.md).
+- [ ] M8.3c Validate on independent human-graded calibration and held-out production groups. No transfer to unfamiliar deployments is approved.
+- [x] M8.4a Implement release-bound activation, baseline precedence, deletion, migration, recovery and durable rollback. Exercise with loopback providers and test-only approvals.
+- [ ] M8.4b Review a real evidence artifact before enabling any production override.
+- [x] M8.5a Define creative and code gates. Add blind review preparation, live constraint checks and offline runner report scoring.
+- [ ] M8.5b Collect independent creative reviews and validate a disposable isolated runner and expanded hidden tests. Keep both tracks in shadow.
 
 ## M5 — Routing correctness and time
 
@@ -10,7 +77,8 @@
 
 - [x] Isolate difficulty bands, protect hard unverified work, compare all eligible recoveries and reserve positive fallback time under deadlines.
 - [x] Include outages, retry duration and current local queues. Run fresh and profiled comparisons with independent baselines.
-- [ ] Compare against the previous planner on unseen slow and inaccurate deployments and assess tail calibration.
+- [x] Compare against the previous planner on simulated slow and inaccurate deployments and assess tail coverage. [M8.8 results](results/m88.md).
+- [ ] Replicate tail calibration on unseen live deployments.
 
 ## M6 — Model metadata and providers
 
@@ -22,6 +90,7 @@
 
 - [x] Extend deterministic validation, synthetic variants, shadowing, replay and isolated rollback across four additional templates.
 - [x] Run live local checks and opt-in mandatory verification tests.
+- [x] Replay a frozen split of synthetic requests measured on two local deployments. [Paired results](results/m88-paired.json).
 - [ ] Measure production learning with independent time-separated paired outcomes.
 
 ## Earlier release record

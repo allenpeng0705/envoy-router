@@ -1,0 +1,39 @@
+{
+  "model": "m1-pinned",
+  "suite": "6e17b4c0002f7e992085f59bcce44dc2583f479e2868475835823ca02719f2db",
+  "results": [
+    {
+      "id": "winter",
+      "ms": 753,
+      "checks": {
+        "lines": true,
+        "phrase": true,
+        "exclusion": false
+      },
+      "compliant": false,
+      "quality": "unknown"
+    },
+    {
+      "id": "harbor",
+      "ms": 2058,
+      "checks": {
+        "lines": false,
+        "phrase": true,
+        "exclusion": true
+      },
+      "compliant": false,
+      "quality": "unknown"
+    },
+    {
+      "id": "garden",
+      "ms": 767,
+      "checks": {
+        "lines": false,
+        "phrase": true,
+        "exclusion": true
+      },
+      "compliant": false,
+      "quality": "unknown"
+    }
+  ]
+}

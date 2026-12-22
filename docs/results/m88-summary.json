@@ -1,0 +1,25 @@
+{
+  "model": "inkling-2-mini-sq-20",
+  "elapsedMs": 3152,
+  "suite": "715e9edfbc0a9543d32836a781744e9524a2fa7f44c09b387d7b0af6d2cace31",
+  "mode": "shadow",
+  "completed": 3,
+  "eligible": false,
+  "cases": [
+    {
+      "id": "summary-freight",
+      "outcome": "anchors",
+      "ms": 972
+    },
+    {
+      "id": "summary-opening",
+      "outcome": "anchors",
+      "ms": 996
+    },
+    {
+      "id": "summary-supply",
+      "outcome": "anchors",
+      "ms": 992
+    }
+  ]
+}
