@@ -1,4 +1,4 @@
-import type { Message } from './plan.ts'
+import { invoiceFormat, type Message } from './plan.ts'
 export function localEndpoint(raw: string) {
   const url = new URL(raw)
   if (
@@ -93,19 +93,7 @@ export async function generate(
       ...(maxTokens ? { max_tokens: maxTokens } : {}),
       ...(structured
         ? {
-            response_format: {
-              type: 'json_schema',
-              json_schema: {
-                name: 'invoice',
-                strict: true,
-                schema: {
-                  type: 'object',
-                  properties: { due: { type: 'number' } },
-                  required: ['due'],
-                  additionalProperties: false,
-                },
-              },
-            },
+            response_format: invoiceFormat,
           }
         : {}),
     }),

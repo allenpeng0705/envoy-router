@@ -1,0 +1,119 @@
+{
+  "engines": {
+    "ollama": {
+      "origin": "http://127.0.0.1:11434",
+      "model": "gemma4:latest"
+    },
+    "strata": {
+      "origin": "http://127.0.0.1:18794",
+      "model": "inkling-2-mini-sq-20"
+    }
+  },
+  "tokens": {
+    "ollamaShort": {
+      "prompt": 17,
+      "estimate": 10,
+      "bound": 138,
+      "ok": true
+    },
+    "ollamaCjk": {
+      "prompt": 180,
+      "estimate": 626,
+      "bound": 754,
+      "ok": true
+    },
+    "ollamaMath": {
+      "prompt": 28,
+      "estimate": 40,
+      "bound": 168,
+      "ok": true
+    },
+    "strataShort": {
+      "prompt": 16,
+      "estimate": 10,
+      "bound": 138,
+      "ok": true
+    },
+    "strataCjk": {
+      "prompt": 199,
+      "estimate": 626,
+      "bound": 754,
+      "ok": true
+    },
+    "strataInvoice": {
+      "prompt": 144,
+      "estimate": 251,
+      "bound": 379,
+      "ok": true
+    }
+  },
+  "latency": {
+    "blocked": {
+      "status": 504,
+      "ms": 16,
+      "kinds": [],
+      "outcomes": []
+    },
+    "timed": {
+      "status": 200,
+      "ms": 1354,
+      "kinds": [
+        "local"
+      ],
+      "outcomes": [
+        "verified"
+      ]
+    }
+  },
+  "recovery": {
+    "ll": {
+      "status": 200,
+      "ms": 1266,
+      "kinds": [
+        "local",
+        "local"
+      ],
+      "outcomes": [
+        "invalid",
+        "verified"
+      ]
+    },
+    "lc": {
+      "status": 200,
+      "ms": 2019,
+      "kinds": [
+        "local",
+        "cloud"
+      ],
+      "outcomes": [
+        "invalid",
+        "verified"
+      ]
+    },
+    "cl": {
+      "status": 200,
+      "ms": 1268,
+      "kinds": [
+        "cloud",
+        "local"
+      ],
+      "outcomes": [
+        "invalid",
+        "verified"
+      ]
+    },
+    "cc": {
+      "status": 200,
+      "ms": 1282,
+      "kinds": [
+        "cloud",
+        "cloud"
+      ],
+      "outcomes": [
+        "invalid",
+        "verified"
+      ]
+    }
+  },
+  "cloud": "live local engines in the cloud role on loopback; no paid provider"
+}

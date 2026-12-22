@@ -2,7 +2,7 @@
 
 Start with the [history and scorer contracts](scoring-data.md) to support interchangeable rule-based and learned scorers, privacy-preserving evidence and historical replay.
 
-Design proposal. [M9.3](results/m93.md) records request difficulty in shadow mode. [M9.4](results/m94.md) compares that descriptor with measured deployment curves. [M9.6](results/m96.md) records verified production outcomes without changing dispatch. Live dispatch still uses the baseline planner. Preserve M8 verification and release gates.
+Design proposal. [M9.3](results/m93.md) records request difficulty in shadow mode. [M9.4](results/m94.md) compares that descriptor with measured deployment curves. [M9.6](results/m96.md) records verified production outcomes without changing dispatch. [M9.7](results/m97.md) validates token estimates, latency limits, concurrent metered budgets and live recovery. [M9.8](results/m98.md) exercises upgrades, swaps, drift and compatible profile restoration. [M9.9](results/m99.md) compares changed decisions with independent paired outcomes and measures shortlisting against exhaustive selection. Live dispatch still uses the baseline planner. Preserve M8 verification and release gates.
 
 ## 1. Decisions on the request path
 

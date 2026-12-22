@@ -67,8 +67,8 @@ test('quality, timing and fallback reserves', () => {
   assert.equal(chosen.reserve, 120000)
   assert.equal(plan([fast, cloud], task, { budget: 100000 })?.first.kind, 'cloud')
   assert.equal(plan([{ ...fast, eta: 90 }, cloud], task, { deadline: 240 })?.first.kind, 'cloud')
-  assert.equal(plan([{ ...fast, context: task.tokens - 1 }], task, {}), undefined)
-  assert.ok(plan([{ ...fast, context: task.tokens }], task, {}))
+  assert.equal(plan([{ ...fast, context: task.tokens + 127 }], task, {}), undefined)
+  assert.ok(plan([{ ...fast, context: task.tokens + 128 }], task, {}))
 })
 test('invoice verification never awards correctness for format alone', () => {
   assert.equal(validate(task, '{"due":45}'), 'verified')

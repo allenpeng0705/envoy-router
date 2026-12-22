@@ -69,7 +69,7 @@ test('equally suitable models sharing a URL have deterministic tie-breaking', ()
   assert.equal(plan([b, a], task, {})?.first.model, plan([a, b], task, {})?.first.model)
 })
 test('admission reserves actual output cap and avoids unbounded long input', () => {
-  const fit = task.tokens - 512 + 1024
+  const fit = task.tokens - 512 + 1024 + 128
   const m = { ...a, context: fit, maxOutput: 1024 }
   assert.ok(plan([m], task, {}))
   assert.equal(plan([{ ...m, context: fit - 1 }], task, {}), undefined)

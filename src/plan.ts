@@ -303,9 +303,33 @@ export type Route = {
   reserve: number
   eta?: number
 }
+export const estimationGuard = 128
+export const invoiceFormat = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'invoice',
+    strict: true,
+    schema: {
+      type: 'object',
+      properties: { due: { type: 'number' } },
+      required: ['due'],
+      additionalProperties: false,
+    },
+  },
+} as const
+export function inputTokens(m: Deployment, task: Task) {
+  return (
+    task.tokens -
+    512 +
+    (m.structured && task.due !== undefined ? Buffer.byteLength(JSON.stringify(invoiceFormat)) : 0)
+  )
+}
 export function outputBudget(m: Deployment, task: Task) {
   if (m.protocol === 'anthropic' || m.provider === 'openai') return 512
-  return m.maxOutput ?? Math.max(512, Math.min(4096, (m.context ?? 4096) - (task.tokens - 512)))
+  return (
+    m.maxOutput ??
+    Math.max(512, Math.min(4096, (m.context ?? 4096) - inputTokens(m, task) - estimationGuard))
+  )
 }
 export function fitsContext(m: Deployment, task: Task) {
   const cap = outputBudget(m, task)
@@ -314,7 +338,7 @@ export function fitsContext(m: Deployment, task: Task) {
     Number.isSafeInteger(cap) &&
     cap > 0 &&
     Number.isSafeInteger(limit) &&
-    task.tokens - 512 + cap <= limit
+    inputTokens(m, task) + cap + estimationGuard <= limit
   )
 }
 function distinct(a: Deployment, b: Deployment) {

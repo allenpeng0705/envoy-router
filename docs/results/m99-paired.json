@@ -1,0 +1,17 @@
+{
+  "note": "Constructed independent keys. Current extraction references clear and remain short of the cold margin, so the diagnostic proposal keeps the baseline. These pairs grade changed decisions only. Shadow agreement is not accuracy. The sample cannot activate a route.",
+  "proposal": {
+    "fingerprint": "fp0",
+    "changed": false,
+    "margin": "short",
+    "status": "clears"
+  },
+  "n": 4,
+  "changed": 2,
+  "gains": 1,
+  "losses": 1,
+  "ties": 1,
+  "incomplete": 1,
+  "eligible": false,
+  "shadowAgreementIsAccuracy": false
+}

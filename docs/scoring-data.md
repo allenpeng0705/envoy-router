@@ -4,6 +4,18 @@ Working contract for [adaptive routing](adaptive-scoring.md). The running ledger
 
 The [M9.2 diagnostic ladder](results/m92.md) uses `difficulty-v1` and a separate content digest. Historical decisions retain `heuristic-v1` and their original bands. A task band alone cannot certify a new request score or relabel historical outcomes.
 
+## M9.9 paired outcomes and shortlist comparison
+
+Changed decisions are graded only with independent paired answers. Shadow agreement is not accuracy. A diagnostic shortlist is compared with exhaustive selection and does not enter live dispatch. Current extraction evidence still cannot hold the cold margin, and the paired sample cannot activate a route.
+
+## M9.8 identity restoration
+
+Capability curves, production samples and timings follow the deployment fingerprint. A swap starts empty. Switching back restores only that fingerprint's still-fresh evidence. A provisional cloud alias keeps the drift penalty.
+
+## M9.7 operating limits
+
+Context admission adds a 128-token estimation guard and, for structured invoice requests, the serialized response schema. A deadline shorter than the planned ETA declines before dispatch. Metered reservations stay atomic under concurrency. These checks do not change shadow score authority.
+
 ## M9.6 production evidence
 
 Each capability candidate stores `production-evidence-v1` primary and recovery samples. Successes never raise a bound. An unexpected verified primary failure withdraws a clearing comparison. Recovery stays separate.

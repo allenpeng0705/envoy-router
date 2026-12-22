@@ -2,7 +2,7 @@
 
 ## Milestone assessment after M8.8
 
-**[M9.6 production evidence updates](results/m96.md) is implemented in opt-in shadow mode.** M9.7 is next. Evidence remains insufficient for broad autonomous promotion. M1 through M8 are aligned with their current implementation roles. That meets the entry criterion for shadow development. Each milestone still has open release criteria. The [M2, M4, M5 and M6 report](results/readiness.md) records the supported scope and validation limits. Alignment does not authorize production overrides.
+**[M9.9 paired outcomes, selection benchmark and shortlist comparison](results/m99.md) is complete in shadow mode.** Activation remains closed. Evidence remains insufficient for broad autonomous promotion. M1 through M8 are aligned with their current implementation roles. That meets the entry criterion for shadow development. Each milestone still has open release criteria. The [M2, M4, M5 and M6 report](results/readiness.md) records the supported scope and validation limits. Alignment does not authorize production overrides.
 
 The [M9.0c verification](results/m90c.md) passed 290 automated tests from a clean package and all [43 scenarios](results/m90c-report.jsonl). The [foundation checks](results/foundation.md) cover earlier live recovery and invoice timing. The 2,000-request simulation finished with zero outstanding reservations. These checks cover regressions. Each row below identifies the additional evidence needed for completion.
 
@@ -58,9 +58,9 @@ The [pre-implementation review](m9-review.md) records current limitations, migra
 - [x] M9.4 Compare the request descriptor with compatible deployment capability curves in shadow mode. Keep live dispatch unchanged. [Validation and limits](results/m94.md).
 - [x] M9.5 Apply provisional adaptive margins to comparable shadow curves. Keep live dispatch unchanged. [Validation and limits](results/m95.md).
 - [x] M9.6 Update capability evidence for both local and cloud models from verified outcomes. Keep live dispatch unchanged. [Validation and limits](results/m96.md).
-- [ ] M9.7 Validate provider token estimates and latency limits, validate metered account budgets under concurrency and verify all four recovery directions across live engines.
-- [ ] M9.8 Exercise upgrades, downgrades, cloud swaps, drift and compatible profile restoration.
-- [ ] M9.9 Compare changed decisions against independent paired outcomes. Benchmark 1–64 deployments and compare shortlisting with exhaustive route selection before activation.
+- [x] M9.7 Validate provider token estimates and latency limits, validate metered account budgets under concurrency and verify all four recovery directions across live engines. [Validation and limits](results/m97.md).
+- [x] M9.8 Exercise upgrades, downgrades, cloud swaps, drift and compatible profile restoration. [Validation and limits](results/m98.md).
+- [x] M9.9 Compare changed decisions against independent paired outcomes. Benchmark 1–64 deployments and compare shortlisting with exhaustive route selection before activation. [Validation and limits](results/m99.md).
 
 ## M8 — Open-ended routing (in development)
 
