@@ -79,7 +79,7 @@ Each entry describes a model as deployed at a particular endpoint. Possible back
 
 ## Inspect request difficulty
 
-[Shadow assessment](QuickStart.md#inspect-request-difficulty) records task requirements on the same scale as capability probes when score history is enabled. [Capability comparison](QuickStart.md#compare-request-difficulty-with-capability) then checks those requirements against each admitted deployment's measured curves. Both steps use local rules and add no inference calls. The current router continues to make the dispatch decision. See [M9.3 results](docs/results/m93.md), [M9.4 results](docs/results/m94.md), [M9.5 results](docs/results/m95.md), [M9.6 results](docs/results/m96.md), [M9.7 results](docs/results/m97.md), [M9.8 results](docs/results/m98.md) and [M9.9 results](docs/results/m99.md).
+[Shadow assessment](QuickStart.md#inspect-request-difficulty) records task requirements on the same scale as capability probes when score history is enabled. [Capability comparison](QuickStart.md#compare-request-difficulty-with-capability) then checks those requirements against each admitted deployment's measured curves. Both steps use local rules and add no inference calls. The current router continues to make the dispatch decision. See [M9.3 results](docs/results/m93.md), [M9.4 results](docs/results/m94.md), [M9.5 results](docs/results/m95.md), [M9.6 results](docs/results/m96.md), [M9.7 results](docs/results/m97.md), [M9.8 results](docs/results/m98.md), [M9.9 results](docs/results/m99.md) , the [paired evaluation](docs/results/m9-complete.md), the [small/middle evaluation](docs/results/m9-v2.md) and the [closer-speed Ollama evaluation](docs/results/m9-v3.md).
 
 ## How the router learns what a model can do
 

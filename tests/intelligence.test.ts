@@ -42,11 +42,11 @@ function record(
 test('M9.2b frozen references are unique, separate from M2 and exactly graded', () => {
   assert.equal(
     createHash('sha256').update(JSON.stringify(references)).digest('hex'),
-    '3b3a2415991d884b49cd053d277465237de75f6077d810d522834be36029d00d',
+    '23b5918bdae60311a03eaefd82109335c98f27f5c8e857f18152c555e991feb4',
   )
-  assert.equal(references.length, 110)
-  assert.equal(new Set(references.map((r) => r.id)).size, 110)
-  assert.equal(new Set(references.map((r) => r.prompt)).size, 110)
+  assert.equal(references.length, 270)
+  assert.equal(new Set(references.map((r) => r.id)).size, 270)
+  assert.equal(new Set(references.map((r) => r.prompt)).size, 270)
   assert.equal(new Set(extraction.map((r) => r.expected)).size, 80)
   for (const ref of references) {
     assert.ok(!bank.some((c) => c.prompt === ref.prompt))

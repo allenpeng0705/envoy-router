@@ -4,9 +4,13 @@ Working contract for [adaptive routing](adaptive-scoring.md). The running ledger
 
 The [M9.2 diagnostic ladder](results/m92.md) uses `difficulty-v1` and a separate content digest. Historical decisions retain `heuristic-v1` and their original bands. A task band alone cannot certify a new request score or relabel historical outcomes.
 
+## M9 paired evaluation
+
+The [paired evaluation](results/m9-complete.md) added independent extraction groups at levels 50 and 75 and a separate 240-item holdout. The [small/middle evaluation](results/m9-v2.md) used a new holdout on llama.cpp and Strata. The [closer-speed Ollama evaluation](results/m9-v3.md) used another holdout on `gemma4:latest` and `gemma4:12b`. Changed decisions are graded only with independent paired answers. Shadow agreement is not accuracy. All three frozen `adaptive-v1` runs stayed ineligible, so live dispatch stays on the baseline planner.
+
 ## M9.9 paired outcomes and shortlist comparison
 
-Changed decisions are graded only with independent paired answers. Shadow agreement is not accuracy. A diagnostic shortlist is compared with exhaustive selection and does not enter live dispatch. Current extraction evidence still cannot hold the cold margin, and the paired sample cannot activate a route.
+Changed decisions are graded only with independent paired answers. Shadow agreement is not accuracy. A diagnostic shortlist is compared with exhaustive selection and does not enter live dispatch. At that step the extraction bank still could not hold the cold margin, and the paired sample could not activate a route.
 
 ## M9.8 identity restoration
 

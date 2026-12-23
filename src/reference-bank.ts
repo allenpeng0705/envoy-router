@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Track } from './ladder.ts'
+import { extractionLevels } from './extraction-levels.ts'
 
 export const referenceSuite = 'reference-v1'
 // One record per named schema. No numeric substitutions or variants as extra votes.
@@ -242,6 +243,7 @@ const additional: [Track, string, string, string][] = [
 const levels = new Map<Track, number>()
 export const references = [
   ...extraction,
+  ...extractionLevels,
   ...additional.map(([track, id, prompt, expected]) => {
     const level = (levels.get(track) ?? 0) + 1
     levels.set(track, level)
